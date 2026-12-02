@@ -321,13 +321,13 @@ Goal: paste an `https` link to an MP4 or MOV and get the same result.
   - Work: `scripts/export-chat.ts`. Kiro reads a real transcript to learn the JSONL shape first.
   - Done: you review the output Markdown. Only then does it go into the repo.
 
-- [ ] **8.2 README and WRITEUP** (Kiro)
+- [x] **8.2 README and WRITEUP** (Kiro)
   - Req: R16.1 to R16.4
   - Blockers: Group 7
   - Work: README (what it is, how to run, how grading works, calibration table, sample gap, mandatory skills: impeccable, paid-tier note). `WRITEUP.md` at most 300 words.
   - Done: the word count is at most 300. You approve both.
 
-- [ ] **8.3 UI polish pass** (Kiro, impeccable `audit` then `polish`)
+- [x] **8.3 UI polish pass** (Kiro, impeccable `audit` then `polish`)
   - Req: R16.8, R12.5, R12.6
   - Blockers: Groups 4 to 6
   - Work: fix what the audit finds: focus, contrast, cursor, centered button text, icon hover rules, reduced motion.
