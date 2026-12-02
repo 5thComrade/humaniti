@@ -65,6 +65,12 @@ function rethrow(err: unknown): never {
 	throw err;
 }
 
+/** For read-only calls, such as the file check: every error is worth a retry. */
+function rethrowRetryable(err: unknown): never {
+	if (err instanceof GeminiError) throw new Error(err.userMessage);
+	throw err;
+}
+
 /**
  * Checks, queues, sends to Gemini, grades and cleans up (design section 8).
  * The link download step is added in Group 5.
@@ -170,7 +176,9 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 			for (let i = 0; i < FILE_MAX_POLLS && !fileUri; i++) {
 				const file = await step.do(`gemini-wait-${i}`, retry(3), async () => {
 					if (i === 0) await updateJob(token, { state: "watching" });
-					return getFile(getConfig().GEMINI_API_KEY, fileId).catch(rethrow);
+					return getFile(getConfig().GEMINI_API_KEY, fileId).catch(
+						rethrowRetryable,
+					);
 				});
 				if (file.state === "FAILED")
 					throw new Error("The AI could not read this video file.");
