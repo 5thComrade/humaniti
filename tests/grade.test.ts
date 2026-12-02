@@ -34,12 +34,12 @@ describe("grade", () => {
 	});
 
 	it("drops not-applicable items and rescales the other weights", () => {
-		// Kept weight 92. (84 x 5 + 8 x 1) / 92 = 4.652 -> 91.
+		// Kept weight 92. (82 x 5 + 10 x 1) / 92 = 4.565 -> 89.
 		const result = grade(
 			true,
 			scores(5, { new_joiner_intro: null, homework: 1 }),
 		);
-		expect(result).toMatchObject({ outcome: "graded", score: 91 });
+		expect(result).toMatchObject({ outcome: "graded", score: 89 });
 		if (result.outcome !== "graded") return;
 		const total = result.shares.reduce((sum, s) => sum + s.sharePct, 0);
 		expect(total).toBeCloseTo(100);
@@ -60,10 +60,10 @@ describe("grade", () => {
 	});
 
 	it("caps the grade at Average when the teacher camera scores 1", () => {
-		// (92 x 5 + 8 x 1) / 100 = 4.68 -> 92, Excellent before the cap.
+		// (94 x 5 + 6 x 1) / 100 = 4.76 -> 94, Excellent before the cap.
 		const result = grade(true, scores(5, { teacher_camera: 1 }));
 		expect(result).toMatchObject({
-			score: 92,
+			score: 94,
 			uncappedGrade: "Excellent",
 			grade: "Average",
 		});
@@ -72,10 +72,10 @@ describe("grade", () => {
 	});
 
 	it("caps the grade at Average when rapport scores 1", () => {
-		// (84 x 5 + 16 x 1) / 100 = 4.36 -> 84, Good before the cap.
+		// (80 x 5 + 20 x 1) / 100 = 4.2 -> 80, Good before the cap.
 		const result = grade(true, scores(5, { rapport_intro: 1 }));
 		expect(result).toMatchObject({
-			score: 84,
+			score: 80,
 			uncappedGrade: "Good",
 			grade: "Average",
 		});

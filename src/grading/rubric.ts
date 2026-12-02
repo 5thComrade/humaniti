@@ -2,7 +2,7 @@
  * The rubric: items, weights, bands and caps.
  * Change any of these only with a new RUBRIC_VERSION (R8.7, R8.8).
  */
-export const RUBRIC_VERSION = "2026-12-02.2";
+export const RUBRIC_VERSION = "2026-12-02.3";
 
 export const ITEM_IDS = [
 	"energy_warmth",
@@ -37,7 +37,7 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "energy_warmth",
 		label: "Energy and warmth",
-		weight: 18,
+		weight: 22,
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
@@ -49,19 +49,19 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "rapport_intro",
 		label: "Rapport and intro",
-		weight: 16,
+		weight: 20,
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
 			1: "No greeting, or jumps straight into the lesson or revision.",
 			3: "Greets each child by name, has a little personal chat, then states the topic.",
-			5: "Introduces themselves, chats warmly with each child, a short warm-up, then frames the topic clearly.",
+			5: "Greets each child warmly, chats with them, runs a short warm-up, then frames the topic clearly.",
 		},
 	},
 	{
 		id: "conclusion",
 		label: "Clear conclusion",
-		weight: 8,
+		weight: 10,
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
@@ -86,7 +86,7 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "homework",
 		label: "Homework",
-		weight: 8,
+		weight: 10,
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
@@ -98,7 +98,7 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "names",
 		label: "Calling kids by name",
-		weight: 8,
+		weight: 4,
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
@@ -110,7 +110,7 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "include_all",
 		label: "Including every child",
-		weight: 8,
+		weight: 6,
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
@@ -122,7 +122,7 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "teacher_camera",
 		label: "Teacher camera",
-		weight: 8,
+		weight: 6,
 		notApplicableWhen: "The teacher cannot be identified.",
 		flag: "Teacher not visible",
 		anchors: {
@@ -134,7 +134,7 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "face_light",
 		label: "Face and light",
-		weight: 6,
+		weight: 4,
 		notApplicableWhen:
 			"The teacher cannot be identified, or the teacher camera is never on.",
 		flag: "Poor face or light",
@@ -159,7 +159,7 @@ export const RUBRIC: readonly RubricItem[] = [
 	{
 		id: "av_clarity",
 		label: "Audio and video clarity",
-		weight: 4,
+		weight: 2,
 		notApplicableWhen: null,
 		flag: "Poor audio or video",
 		anchors: {
