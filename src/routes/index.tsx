@@ -6,6 +6,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import { GRADE_STYLE, GradeMark } from "#/components/ui/GradeMark";
 import type { AnimatedIcon } from "#/components/ui/icon";
+import { RecentUploads } from "#/components/upload/RecentUploads";
 import { UploadCard } from "#/components/upload/UploadCard";
 import { BANDS, RUBRIC } from "#/grading/rubric";
 import { cn } from "#/lib/cn";
@@ -87,6 +88,7 @@ function Home() {
 				<div className="mt-8">
 					<UploadCard limits={limits} />
 				</div>
+				<RecentUploads />
 			</div>
 
 			<section

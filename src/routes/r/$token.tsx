@@ -12,13 +12,19 @@ import {
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { ClassTimeline } from "#/components/result/ClassTimeline";
 import { GradeCard } from "#/components/result/GradeCard";
 import { Highlights } from "#/components/result/Highlights";
+import { ItemBars } from "#/components/result/ItemBars";
 import { ProgressSteps } from "#/components/result/ProgressSteps";
+import { PlayerProvider } from "#/components/result/player-context";
+import { ResultFooter } from "#/components/result/ResultFooter";
 import { RubricTable } from "#/components/result/RubricTable";
+import { VideoPlayer } from "#/components/result/VideoPlayer";
 import { Alert } from "#/components/ui/Alert";
 import { buttonClass } from "#/components/ui/Button";
 import type { AnimatedIcon } from "#/components/ui/icon";
+import type { Result } from "#/grading/result";
 import { formatTime } from "#/grading/time";
 import { cn } from "#/lib/cn";
 import { useJob } from "#/lib/use-job";
@@ -81,33 +87,21 @@ function ResultPage() {
 	}
 
 	const { job, offline } = view;
+	if (job.result) {
+		return (
+			<div className="pt-6 sm:pt-10">
+				<FileHeader job={job} />
+				<FinishedResult token={token} job={job} result={job.result} />
+			</div>
+		);
+	}
 	return (
 		<div className="pt-6 sm:pt-10">
 			<FileHeader job={job} />
 			<div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-				{job.result ? (
-					<div className="flex min-w-0 flex-col gap-6">
-						<GradeCard result={job.result} />
-						{job.result.outcome === "graded" && (
-							<Highlights
-								strengths={job.result.strengths}
-								fixes={job.result.fixes}
-							/>
-						)}
-						<RubricTable items={job.result.items} />
-						<p className="text-[13px] text-ink-2">
-							AI-made, check the evidence. Model {job.result.meta.model}, rubric{" "}
-							{job.result.meta.rubricVersion}
-							{job.result.meta.costUsd !== null &&
-								`, AI cost $${job.result.meta.costUsd.toFixed(2)}`}
-							.
-						</p>
-					</div>
-				) : (
-					<div className="flex min-h-[280px] flex-col justify-center rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
-						<StateMessage job={job} />
-					</div>
-				)}
+				<div className="flex min-h-[280px] flex-col justify-center rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
+					<StateMessage job={job} />
+				</div>
 				<aside
 					aria-label="Job progress"
 					className="self-start rounded-2xl border border-line bg-surface p-5 shadow-card lg:sticky lg:top-6"
@@ -121,6 +115,48 @@ function ResultPage() {
 				</aside>
 			</div>
 		</div>
+	);
+}
+
+/**
+ * The finished page. Desktop: video and proof strip left, grade right. Phone: grade first (R11.1).
+ * Everything below shares one player, so any timestamp or marker can jump the video.
+ */
+function FinishedResult({
+	token,
+	job,
+	result,
+}: {
+	token: string;
+	job: PublicJob;
+	result: Result;
+}) {
+	const graded = result.outcome === "graded";
+	return (
+		<PlayerProvider>
+			<div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+				<div className="order-first lg:order-none lg:col-start-2 lg:row-start-1">
+					<GradeCard result={result} />
+				</div>
+				<section
+					aria-label="Recording"
+					className="rounded-2xl border border-line bg-surface p-4 shadow-card lg:col-start-1 lg:row-start-1"
+				>
+					<VideoPlayer token={token} />
+					{job.durationSec !== null && result.timeline.length > 0 && (
+						<ClassTimeline result={result} durationSec={job.durationSec} />
+					)}
+				</section>
+			</div>
+			<div className="mt-6 flex flex-col gap-6">
+				{graded && (
+					<Highlights strengths={result.strengths} fixes={result.fixes} />
+				)}
+				{graded && <ItemBars items={result.items} />}
+				<RubricTable items={result.items} />
+				<ResultFooter result={result} deleteAt={job.deleteAt} />
+			</div>
+		</PlayerProvider>
 	);
 }
 

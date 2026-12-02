@@ -3,6 +3,7 @@ import type { AnimatedIcon } from "#/components/ui/icon";
 import { rubricItem } from "#/grading/rubric";
 import type { Highlight } from "#/grading/sanitize";
 import { cn } from "#/lib/cn";
+import { Timestamp } from "./Timestamp";
 
 function Column({
 	title,
@@ -40,9 +41,11 @@ function Column({
 							className="text-[14px] leading-[22px]"
 						>
 							<p className="flex items-baseline gap-2">
-								<span className="tabular font-mono font-medium text-ink">
-									{h.evidence.time}
-								</span>
+								<Timestamp
+									sec={h.evidence.sec}
+									time={h.evidence.time}
+									itemId={h.itemId}
+								/>
 								<span className="text-[13px] font-medium text-ink-2">
 									{rubricItem(h.itemId).label}
 								</span>

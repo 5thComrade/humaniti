@@ -4,19 +4,31 @@ import { cn } from "#/lib/cn";
 /** Color plus shape per grade, so color is never the only signal (DESIGN.md). */
 export const GRADE_STYLE: Record<
 	Grade,
-	{ text: string; soft: string; fill: string }
+	{ text: string; soft: string; fill: string; bar: string }
 > = {
-	Poor: { text: "text-poor", soft: "bg-poor-soft", fill: "fill-poor" },
+	Poor: {
+		text: "text-poor",
+		soft: "bg-poor-soft",
+		fill: "fill-poor",
+		bar: "bg-poor",
+	},
 	Average: {
 		text: "text-average",
 		soft: "bg-average-soft",
 		fill: "fill-average",
+		bar: "bg-average",
 	},
-	Good: { text: "text-good", soft: "bg-good-soft", fill: "fill-good" },
+	Good: {
+		text: "text-good",
+		soft: "bg-good-soft",
+		fill: "fill-good",
+		bar: "bg-good",
+	},
 	Excellent: {
 		text: "text-excellent",
 		soft: "bg-excellent-soft",
 		fill: "fill-excellent",
+		bar: "bg-excellent",
 	},
 };
 

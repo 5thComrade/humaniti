@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiUploadsRouteImport } from './routes/api/uploads'
 import { Route as RTokenRouteImport } from './routes/r/$token'
 import { Route as ApiJobsTokenRouteImport } from './routes/api/jobs/$token'
+import { Route as ApiJobsTokenVideoUrlRouteImport } from './routes/api/jobs/$token/video-url'
 import { Route as ApiUploadsTokenAbortRouteImport } from './routes/api/uploads/$token/abort'
 import { Route as ApiUploadsTokenCompleteRouteImport } from './routes/api/uploads/$token/complete'
 
@@ -36,6 +37,11 @@ const ApiJobsTokenRoute = ApiJobsTokenRouteImport.update({
   path: '/api/jobs/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiJobsTokenVideoUrlRoute = ApiJobsTokenVideoUrlRouteImport.update({
+  id: '/video-url',
+  path: '/video-url',
+  getParentRoute: () => ApiJobsTokenRoute,
+} as any)
 const ApiUploadsTokenAbortRoute = ApiUploadsTokenAbortRouteImport.update({
   id: '/$token/abort',
   path: '/$token/abort',
@@ -51,7 +57,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/uploads': typeof ApiUploadsRouteWithChildren
   '/r/$token': typeof RTokenRoute
-  '/api/jobs/$token': typeof ApiJobsTokenRoute
+  '/api/jobs/$token': typeof ApiJobsTokenRouteWithChildren
+  '/api/jobs/$token/video-url': typeof ApiJobsTokenVideoUrlRoute
   '/api/uploads/$token/abort': typeof ApiUploadsTokenAbortRoute
   '/api/uploads/$token/complete': typeof ApiUploadsTokenCompleteRoute
 }
@@ -59,7 +66,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/uploads': typeof ApiUploadsRouteWithChildren
   '/r/$token': typeof RTokenRoute
-  '/api/jobs/$token': typeof ApiJobsTokenRoute
+  '/api/jobs/$token': typeof ApiJobsTokenRouteWithChildren
+  '/api/jobs/$token/video-url': typeof ApiJobsTokenVideoUrlRoute
   '/api/uploads/$token/abort': typeof ApiUploadsTokenAbortRoute
   '/api/uploads/$token/complete': typeof ApiUploadsTokenCompleteRoute
 }
@@ -68,7 +76,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/api/uploads': typeof ApiUploadsRouteWithChildren
   '/r/$token': typeof RTokenRoute
-  '/api/jobs/$token': typeof ApiJobsTokenRoute
+  '/api/jobs/$token': typeof ApiJobsTokenRouteWithChildren
+  '/api/jobs/$token/video-url': typeof ApiJobsTokenVideoUrlRoute
   '/api/uploads/$token/abort': typeof ApiUploadsTokenAbortRoute
   '/api/uploads/$token/complete': typeof ApiUploadsTokenCompleteRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/api/uploads'
     | '/r/$token'
     | '/api/jobs/$token'
+    | '/api/jobs/$token/video-url'
     | '/api/uploads/$token/abort'
     | '/api/uploads/$token/complete'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/api/uploads'
     | '/r/$token'
     | '/api/jobs/$token'
+    | '/api/jobs/$token/video-url'
     | '/api/uploads/$token/abort'
     | '/api/uploads/$token/complete'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/api/uploads'
     | '/r/$token'
     | '/api/jobs/$token'
+    | '/api/jobs/$token/video-url'
     | '/api/uploads/$token/abort'
     | '/api/uploads/$token/complete'
   fileRoutesById: FileRoutesById
@@ -103,7 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiUploadsRoute: typeof ApiUploadsRouteWithChildren
   RTokenRoute: typeof RTokenRoute
-  ApiJobsTokenRoute: typeof ApiJobsTokenRoute
+  ApiJobsTokenRoute: typeof ApiJobsTokenRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -136,6 +148,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiJobsTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/jobs/$token/video-url': {
+      id: '/api/jobs/$token/video-url'
+      path: '/video-url'
+      fullPath: '/api/jobs/$token/video-url'
+      preLoaderRoute: typeof ApiJobsTokenVideoUrlRouteImport
+      parentRoute: typeof ApiJobsTokenRoute
+    }
     '/api/uploads/$token/abort': {
       id: '/api/uploads/$token/abort'
       path: '/$token/abort'
@@ -167,11 +186,23 @@ const ApiUploadsRouteWithChildren = ApiUploadsRoute._addFileChildren(
   ApiUploadsRouteChildren,
 )
 
+interface ApiJobsTokenRouteChildren {
+  ApiJobsTokenVideoUrlRoute: typeof ApiJobsTokenVideoUrlRoute
+}
+
+const ApiJobsTokenRouteChildren: ApiJobsTokenRouteChildren = {
+  ApiJobsTokenVideoUrlRoute: ApiJobsTokenVideoUrlRoute,
+}
+
+const ApiJobsTokenRouteWithChildren = ApiJobsTokenRoute._addFileChildren(
+  ApiJobsTokenRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiUploadsRoute: ApiUploadsRouteWithChildren,
   RTokenRoute: RTokenRoute,
-  ApiJobsTokenRoute: ApiJobsTokenRoute,
+  ApiJobsTokenRoute: ApiJobsTokenRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
