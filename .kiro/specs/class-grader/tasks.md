@@ -273,13 +273,13 @@ Goal: paste an `https` link to an MP4 or MOV and get the same result.
 
 ## Group 6. Delete now and expiry
 
-- [ ] **6.1 Delete API** (Kiro)
+- [x] **6.1 Delete API** (Kiro)
   - Req: R18.3, R18.4, R18.6
   - Blockers: Group 4
   - Work: `DELETE /api/jobs/:token`: `markDeleted`, terminate the Workflow, delete the Gemini file, delete R2 objects, `release`.
   - Done: `pnpm check` passes.
 
-- [ ] **6.2 Delete dialog and states** (Kiro, impeccable)
+- [x] **6.2 Delete dialog and states** (Kiro, impeccable)
   - Req: R18.1, R18.2, R18.5, R13.4, R20.8
   - Blockers: 6.1
   - Work: `DeleteDialog` with confirm. "Deleted" state with a link home. Calls `removeRecent` after a delete (R20.8).
