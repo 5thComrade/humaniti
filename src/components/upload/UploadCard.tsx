@@ -1,6 +1,7 @@
 import {
 	CloudUploadIcon,
 	FilmIcon,
+	LinkIcon,
 	RotateCcwIcon,
 	XIcon,
 } from "@animateicons/react/lucide";
@@ -9,6 +10,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type DragEvent, useId, useRef, useState } from "react";
 import { Alert } from "#/components/ui/Alert";
 import { Button } from "#/components/ui/Button";
+import { Tabs } from "#/components/ui/Tabs";
 import { cn } from "#/lib/cn";
 import { addRecent } from "#/lib/recent";
 import {
@@ -19,6 +21,7 @@ import {
 	UploadError,
 	uploadRecording,
 } from "#/lib/upload-client";
+import { LinkForm } from "./LinkForm";
 
 type Phase =
 	| { kind: "idle" }
@@ -50,6 +53,7 @@ export function UploadCard({ limits }: { limits: Limits }) {
 	const abortRef = useRef<AbortController | null>(null);
 	const [phase, setPhase] = useState<Phase>({ kind: "idle" });
 	const [dragging, setDragging] = useState(false);
+	const [mode, setMode] = useState<"file" | "link">("file");
 
 	const busy =
 		phase.kind === "reading" ||
@@ -140,13 +144,39 @@ export function UploadCard({ limits }: { limits: Limits }) {
 				}}
 			/>
 
+			{!(phase.kind === "uploading" || phase.kind === "starting") && (
+				<div className="p-1 pb-2">
+					<Tabs
+						label="How to add the recording"
+						idBase={inputId}
+						value={mode}
+						onChange={setMode}
+						items={[
+							{ id: "file", label: "Upload a file", icon: FilmIcon },
+							{ id: "link", label: "Paste a link", icon: LinkIcon },
+						]}
+					/>
+				</div>
+			)}
+
 			{phase.kind === "uploading" || phase.kind === "starting" ? (
 				<UploadingView
 					phase={phase}
 					onCancel={() => abortRef.current?.abort()}
 				/>
+			) : mode === "link" ? (
+				<div
+					role="tabpanel"
+					id={`${inputId}-panel-link`}
+					aria-labelledby={`${inputId}-tab-link`}
+				>
+					<LinkForm limitsLine={limitsLine} />
+				</div>
 			) : (
 				<motion.div
+					role="tabpanel"
+					id={`${inputId}-panel-file`}
+					aria-labelledby={`${inputId}-tab-file`}
 					onDragEnter={(e) => {
 						e.preventDefault();
 						if (!busy) setDragging(true);
@@ -195,7 +225,7 @@ export function UploadCard({ limits }: { limits: Limits }) {
 			)}
 
 			<AnimatePresence initial={false}>
-				{phase.kind === "error" && (
+				{phase.kind === "error" && mode === "file" && (
 					<motion.div
 						initial={{ opacity: 0, y: -4 }}
 						animate={{ opacity: 1, y: 0 }}

@@ -6,6 +6,7 @@ import {
 	EyeIcon,
 	FilmIcon,
 	GaugeIcon,
+	LinkIcon,
 	RotateCcwIcon,
 	ShieldCheckIcon,
 } from "@animateicons/react/lucide";
@@ -174,7 +175,7 @@ function FileHeader({ job }: { job: PublicJob }) {
 					{job.fileName}
 				</h1>
 				<p className="tabular text-[14px] text-ink-2">
-					{mb(job.size)}
+					{job.size > 0 ? mb(job.size) : "From a link"}
 					{job.durationSec !== null && `, ${formatTime(job.durationSec)} long`}
 					{`, deleted on ${new Date(job.deleteAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`}
 				</p>
@@ -208,7 +209,14 @@ function StateMessage({ job }: { job: PublicJob }) {
 				</Alert>
 			);
 		case "uploading":
-			return (
+			return job.source === "link" ? (
+				<Waiting
+					Icon={LinkIcon}
+					tone="bg-accent-soft text-accent"
+					title="Downloading the video from your link"
+					text="It goes straight into private storage, then gets the same checks as an upload."
+				/>
+			) : (
 				<Waiting
 					Icon={CloudUploadIcon}
 					tone="bg-average-soft text-average"

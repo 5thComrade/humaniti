@@ -211,31 +211,31 @@ Goal: a checked file is queued, sent to Gemini, graded, and saved. The result pa
 
 Goal: the full result page from R11, R12 and R17.
 
-- [ ] **4.1 Player and timestamps** (Kiro, impeccable)
+- [x] **4.1 Player and timestamps** (Kiro, impeccable)
   - Req: R11.3 to R11.6
   - Blockers: Group 3
   - Work: `GET /api/jobs/:token/video-url`. `VideoPlayer` with URL refresh and the can't-play note. `Timestamp` buttons seek through a context.
   - Done: clicking a time jumps the video there.
 
-- [ ] **4.2 Graphs** (Kiro, impeccable)
+- [x] **4.2 Graphs** (Kiro, impeccable)
   - Req: R12
   - Blockers: 4.1
   - Work: `GradeGauge`, `ItemBars`, `ClassTimeline` in SVG, with labels, values, keyboard focus and text alternatives.
   - Done: you check that the grade and the reasons can be read in a few seconds, and that the charts make sense without color.
 
-- [ ] **4.3 Flags, strengths and fixes, footer** (Kiro, impeccable)
+- [x] **4.3 Flags, strengths and fixes, footer** (Kiro, impeccable)
   - Req: R11.8 to R11.10, R17
   - Blockers: 4.1
   - Work: `QualityFlags`, strengths and fixes, footer with model, rubric version, cost and delete date, Copy link.
   - Done: renders on the B558 result.
 
-- [ ] **4.4 Ungradable and failed states** (Kiro, impeccable)
+- [x] **4.4 Ungradable and failed states** (Kiro, impeccable)
   - Req: R9
   - Blockers: 4.3
   - Work: "Can't grade", "Not enough evidence" with found items, "Analysis failed" with Try again.
   - Done: each state renders from a hand-made `result.json` or `job.json`.
 
-- [ ] **4.5 Recent on this device** (Kiro, impeccable)
+- [x] **4.5 Recent on this device** (Kiro, impeccable)
   - Req: R20, R13.2
   - Blockers: 3.4 (the job API returns `grade` and `score` when done)
   - Work: `src/lib/recent.ts` (read, add, remove, Zod, 7-day and 10-entry limits, safe when storage is missing). `UploadCard` calls `addRecent` after `/complete`. `RecentUploads` under the upload card, as in design section 14.1: browser-only render, one status call per row, 10 s refresh for running rows, state badge or grade chip, Remove button, footnote.
