@@ -1,0 +1,58 @@
+{
+	"batch": "B558",
+	"expected": "Poor",
+	"isClass": true,
+	"model": "gemini-3.8-flash",
+	"promptVersion": "2026-12-02.3",
+	"rubricVersionAtRun": "2026-12-02.3",
+	"items": [
+		{
+			"id": "energy_warmth",
+			"score": 2
+		},
+		{
+			"id": "rapport_intro",
+			"score": 2
+		},
+		{
+			"id": "conclusion",
+			"score": 1
+		},
+		{
+			"id": "new_joiner_intro",
+			"score": 1
+		},
+		{
+			"id": "homework",
+			"score": 1
+		},
+		{
+			"id": "names",
+			"score": 5
+		},
+		{
+			"id": "include_all",
+			"score": 5
+		},
+		{
+			"id": "teacher_camera",
+			"score": 5
+		},
+		{
+			"id": "face_light",
+			"score": 5
+		},
+		{
+			"id": "screen_share",
+			"score": 1
+		},
+		{
+			"id": "av_clarity",
+			"score": 2
+		},
+		{
+			"id": "background",
+			"score": 5
+		}
+	]
+}

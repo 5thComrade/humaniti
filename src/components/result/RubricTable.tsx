@@ -1,8 +1,11 @@
 import { useIconHover } from "@animateicons/react";
 import { ChevronDownIcon } from "@animateicons/react/lucide";
+import { useEffect, useRef, useState } from "react";
 import type { ResultItem } from "#/grading/result";
 import type { ItemId } from "#/grading/rubric";
+import { cn } from "#/lib/cn";
 import { EvidenceLine } from "./Evidence";
+import { usePlayer } from "./player-context";
 import { ScoreMeter } from "./ScoreMeter";
 
 /** Two groups, so the teaching items read apart from the setup items. */
@@ -57,15 +60,35 @@ function RowHead({ item }: { item: ResultItem }) {
 	);
 }
 
+/** Opens the row and flashes it when a chart or timestamp points at it (DESIGN.md, motion). */
+function useFocusFlash(id: ItemId) {
+	const { focused } = usePlayer();
+	const details = useRef<HTMLDetailsElement>(null);
+	const [flash, setFlash] = useState(false);
+	useEffect(() => {
+		if (focused?.id !== id) return;
+		if (details.current) details.current.open = true;
+		setFlash(true);
+		const timer = setTimeout(() => setFlash(false), 900);
+		return () => clearTimeout(timer);
+	}, [focused, id]);
+	return { details, flash };
+}
+
 /** A row that opens to show its moments. The chevron animates when the row is hovered (ui.md). */
 function Row({ item }: { item: ResultItem }) {
 	const { ref, triggerProps } = useIconHover();
+	const { details, flash } = useFocusFlash(item.id);
 	const reason =
 		item.status === "not_applicable" ? item.notApplicableReason : item.reason;
+	const rowClass = cn(
+		"scroll-mt-6 transition-colors duration-500",
+		flash && "bg-accent-soft",
+	);
 
 	if (item.evidence.length === 0) {
 		return (
-			<li className="px-5 py-3.5">
+			<li id={`item-${item.id}`} className={cn(rowClass, "px-5 py-3.5")}>
 				<RowHead item={item} />
 				<p className="mt-1 text-[14px] leading-[22px] text-ink-2">{reason}</p>
 			</li>
@@ -74,8 +97,8 @@ function Row({ item }: { item: ResultItem }) {
 
 	const moments = `${item.evidence.length} moment${item.evidence.length === 1 ? "" : "s"}`;
 	return (
-		<li>
-			<details className="group">
+		<li id={`item-${item.id}`} className={rowClass}>
+			<details ref={details} className="group">
 				<summary
 					{...triggerProps}
 					className="block list-none px-5 py-3.5 transition-colors hover:bg-ground/70 [&::-webkit-details-marker]:hidden"
@@ -99,7 +122,11 @@ function Row({ item }: { item: ResultItem }) {
 				</summary>
 				<ul className="flex flex-col gap-2 px-5 pt-1 pb-4">
 					{item.evidence.map((e) => (
-						<EvidenceLine key={`${e.sec}-${e.text}`} evidence={e} />
+						<EvidenceLine
+							key={`${e.sec}-${e.text}`}
+							evidence={e}
+							itemId={item.id}
+						/>
 					))}
 				</ul>
 			</details>

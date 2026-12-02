@@ -291,7 +291,7 @@ Goal: paste an `https` link to an MP4 or MOV and get the same result.
 
 ## Group 7. Calibration
 
-- [ ] **7.1 Calibration scripts** (Kiro)
+- [x] **7.1 Calibration scripts** (Kiro)
   - Req: R14.3 to R14.5
   - Blockers: Group 3
   - Work: `scripts/calibration-add.ts` keeps only batch, expected grade and item scores. `scripts/calibrate.ts` prints the table.

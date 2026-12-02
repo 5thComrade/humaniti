@@ -10,6 +10,7 @@ import { type DragEvent, useId, useRef, useState } from "react";
 import { Alert } from "#/components/ui/Alert";
 import { Button } from "#/components/ui/Button";
 import { cn } from "#/lib/cn";
+import { addRecent } from "#/lib/recent";
 import {
 	checkFileInBrowser,
 	checkLengthInBrowser,
@@ -78,6 +79,12 @@ export function UploadCard({ limits }: { limits: Limits }) {
 							? { kind: "starting", file }
 							: { kind: "uploading", file, sent, startedAt },
 					),
+			});
+			// Remember it on this device, so it can be found again from the home page (R20.1).
+			addRecent({
+				token,
+				fileName: file.name,
+				createdAt: new Date().toISOString(),
 			});
 			await navigate({ to: "/r/$token", params: { token } });
 		} catch (err) {
