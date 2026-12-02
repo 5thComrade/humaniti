@@ -47,7 +47,7 @@ Every feature gets a folder: `.kiro/specs/<feature>/`.
 ## 5. Docs first
 
 - Read the current docs before using any package or API.
-  This covers Gemini, Cloudflare R2, Workflows, Durable Objects, Workers limits, TanStack Start, Avara UI and AnimateIcons.
+  This covers Gemini, Cloudflare R2, Workflows, Durable Objects, Workers limits, TanStack Start, Motion and AnimateIcons.
 - Do not code from memory. APIs change.
 - If the docs contradict a spec or a prompt, say so before coding.
 

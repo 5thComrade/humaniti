@@ -122,11 +122,11 @@ Goal: the rules that turn AI output into a grade, tested and fixed in code.
 
 Goal: drop a file on the home page, it lands in R2, the server checks it, and the result page shows "Checked" or a clear rejection.
 
-- [ ] **2.1 Design context** (Kiro, impeccable)
+- [x] **2.1 Design context** (Kiro, impeccable)
   - Req: R16.8, R19
   - Blockers: Group 1
   - Work: run impeccable setup. Write `PRODUCT.md` and `DESIGN.md`: Operate surface, light theme, tokens, type, spacing, motion rules from `ui.md`.
-  - Install: Avara UI parts with `pnpm dlx shadcn@latest add @avara-ui/<name>`, only the ones picked. Kiro lists them.
+  - Install: none. Components are our own (Tailwind, AnimateIcons, Motion). Fonts are installed in 2.6.
   - Done: you approve the look direction in `DESIGN.md`.
 
 - [ ] **2.2 Limiter: reserve and give back** (Kiro)

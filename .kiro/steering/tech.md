@@ -11,7 +11,8 @@ inclusion: always
 | Language | TypeScript (strict) |
 | App | TanStack Start (React 19, file-based routing), Vite |
 | Styles | Tailwind CSS v4 |
-| Components | Avara UI via the shadcn CLI. Add only what we use. |
+| Components | Our own, in `src/components/ui/`, built with Tailwind, AnimateIcons and Motion. No component library. Avara UI is a source of ideas only. |
+| Font | Geist and Geist Mono, served from the app |
 | Icons | AnimateIcons (`@animateicons/react/lucide`) only |
 | Motion | `motion`, for small purposeful micro-animations only |
 | Lint and format | Biome |
