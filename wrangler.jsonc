@@ -1,0 +1,65 @@
+/**
+ * Wrangler config: https://developers.cloudflare.com/workers/wrangler/configuration/
+ * Secrets are not here. See .dev.vars.example for their names.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "humaniti",
+	// Newest date the installed runtime (workerd 1.20261123) supports.
+	"compatibility_date": "2026-11-23",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"main": "src/server.ts",
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	"r2_buckets": [
+		{
+			"binding": "BUCKET",
+			"bucket_name": "humaniti-recordings",
+			// Local dev uses the real bucket, because signed uploads always land there.
+			"remote": true
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "LIMITER",
+				"class_name": "Limiter"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"Limiter"
+			]
+		}
+	],
+	"workflows": [
+		{
+			"name": "grade-workflow",
+			"binding": "GRADE_WORKFLOW",
+			"class_name": "GradeWorkflow"
+		}
+	],
+	// Limits and settings. A dashboard change lasts until the next deploy resets it.
+	"vars": {
+		"MAX_FILE_MB": "500",
+		"MAX_MINUTES": "90",
+		"MIN_MINUTES": "2",
+		"PER_IP_PER_HOUR": "5",
+		"DAILY_JOBS": "30",
+		"MAX_RUNNING": "3",
+		"MAX_QUEUE": "10",
+		"MAX_QUEUE_WAIT_MIN": "30",
+		"VIDEO_URL_TTL_SEC": "900",
+		"GEMINI_MODEL": "gemini-3.8-flash",
+		"GEMINI_FPS": "0.2",
+		"R2_ACCOUNT_ID": "f723559aead88cac5811fac999d68aec",
+		"R2_BUCKET_NAME": "humaniti-recordings"
+	}
+}
