@@ -2,7 +2,7 @@ import { RUBRIC } from "./rubric";
 import { formatTime } from "./time";
 
 /** Change with any edit to the prompt text below. */
-export const PROMPT_VERSION = "2026-12-02.2";
+export const PROMPT_VERSION = "2026-12-02.3";
 
 function rubricText(): string {
 	return RUBRIC.map((item) => {
@@ -39,10 +39,14 @@ Score the teacher against the rubric below. Answer only in the given JSON shape.
 - The 8x8 background is black with a white "8x8" logo. It matters little.
 
 # How strict to be
-- Score like a strict 8x8 reviewer. A 5 means there is nothing to improve.
-- When you are unsure between two scores, pick the lower one.
+- Score like a careful 8x8 reviewer. Match what you saw and heard to the anchors. Do not lean high or low.
+- A 5 means there is nothing real to improve. A strong teacher should still get 4s and 5s.
 - A plain "hello, how are you?" with no follow-up chat is a 2 for rapport and intro.
-- A polite but low-energy or routine tone is a 2 for energy and warmth.
+- A polite but low-energy or routine tone for the whole class is a 2 for energy and warmth.
+
+# Homework and the close
+- Homework can be given at any point, often in the last 10 minutes, and may be shown on the shared screen. Watch the whole end of the class before scoring homework.
+- Score homework 1 only if you are sure none was given. Its evidence is the moment the class ends.
 
 # New joiners
 - A joiner is a child who joins after the class has started, or who is said to be new to the batch.
@@ -55,7 +59,7 @@ ${rubricText()}
 # Rules for scores
 - Give every item exactly once, using the ids above.
 - "Not applicable" (score null) is allowed only where the rubric says so. Then fill "notApplicableReason", for example "No new joiners in this class".
-- When something is missing, such as no homework, score it 1. Its evidence is the moment it should have happened, for example: time "52:10", tag "seen", text "Class ends, no homework given".
+- When something is missing, score it 1. Its evidence is the real moment in this recording where it should have happened, tagged "seen", for example "Class ends, no homework given". Use that real time, never a made-up one.
 - Each scored item needs at least one piece of evidence. Scores without evidence are thrown away.
 - "reason" is one plain line.
 

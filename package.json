@@ -15,6 +15,7 @@
 		"check": "biome check . && tsc --noEmit",
 		"test": "vitest run",
 		"calibrate": "tsx scripts/calibrate.ts",
+		"calibration:add": "tsx scripts/calibration-add.ts",
 		"deploy": "pnpm run build && wrangler deploy",
 		"cf-typegen": "wrangler types"
 	},
