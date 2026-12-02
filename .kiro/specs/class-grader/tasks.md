@@ -26,7 +26,7 @@
 | 1. Grading core | 35 min |
 | 2. Upload and file checks | 50 min |
 | 3. Analysis | 50 min |
-| 4. Result page | 45 min |
+| 4. Result page and recent list | 60 min |
 | 5. Direct links | 20 min |
 | 6. Delete now and expiry | 15 min |
 | 7. Calibration | 25 min |
@@ -153,13 +153,13 @@ Goal: drop a file on the home page, it lands in R2, the server checks it, and th
   - Work: `src/server/mp4.ts`. Workflow step `check-file`, which sets `rejected` with a clear message and deletes the file, or `checking` done.
   - Done: `tests/mp4.test.ts` passes.
 
-- [ ] **2.6 Home page with upload card** (Kiro, impeccable)
+- [x] **2.6 Home page with upload card** (Kiro, impeccable)
   - Req: R1, R19, R16.8
   - Blockers: 2.1, 2.4
   - Work: `UploadCard` with drag and drop, picker, browser checks, 3 parallel parts with retries, percent, Cancel. "How grading works" and the rubric from `rubric.ts`. Loading text "Uploading recording...".
   - Done: you see the page at the right sizes (desktop, phone width).
 
-- [ ] **2.7 Result page shell** (Kiro, impeccable)
+- [x] **2.7 Result page shell** (Kiro, impeccable)
   - Req: R10.3, R10.4, R10.6, R13.4
   - Blockers: 2.4, 2.6
   - Work: `/r/$token` with `ProgressSteps`, polling hook, rejection and 404 states.
@@ -194,7 +194,7 @@ Goal: a checked file is queued, sent to Gemini, graded, and saved. The result pa
 - [ ] **3.4 Basic result view** (Kiro, impeccable)
   - Req: R11.1, R11.2, R11.7
   - Blockers: 3.3
-  - Work: grade card and rubric table, so the pipeline can be checked. Group 4 finishes the page.
+  - Work: grade card and rubric table, so the pipeline can be checked. Group 4 finishes the page. `publicJob` adds `grade` and `score` for done jobs (needed by 4.5).
   - Done: renders a saved `result.json`.
 
 - [ ] **3.5 First real run** (you)
@@ -235,7 +235,13 @@ Goal: the full result page from R11, R12 and R17.
   - Work: "Can't grade", "Not enough evidence" with found items, "Analysis failed" with Try again.
   - Done: each state renders from a hand-made `result.json` or `job.json`.
 
-**Checkpoint 4:** the B558 result page is complete. You review it on desktop and phone width.
+- [ ] **4.5 Recent on this device** (Kiro, impeccable)
+  - Req: R20, R13.2
+  - Blockers: 3.4 (the job API returns `grade` and `score` when done)
+  - Work: `src/lib/recent.ts` (read, add, remove, Zod, 7-day and 10-entry limits, safe when storage is missing). `UploadCard` calls `addRecent` after `/complete`. `RecentUploads` under the upload card, as in design section 14.1: browser-only render, one status call per row, 10 s refresh for running rows, state badge or grade chip, Remove button, footnote.
+  - Done (you, live): upload 2 files, go home, both rows show with their state. A done row shows its grade. Remove drops a row and the result link still works. In a private window the list does not show and uploads still work.
+
+**Checkpoint 4:** the B558 result page is complete. The recent list works. You review both pages on desktop and phone width.
 
 ---
 
@@ -274,9 +280,9 @@ Goal: paste an `https` link to an MP4 or MOV and get the same result.
   - Done: `pnpm check` passes.
 
 - [ ] **6.2 Delete dialog and states** (Kiro, impeccable)
-  - Req: R18.1, R18.2, R18.5, R13.4
+  - Req: R18.1, R18.2, R18.5, R13.4, R20.8
   - Blockers: 6.1
-  - Work: `DeleteDialog` with confirm. "Deleted" state with a link home.
+  - Work: `DeleteDialog` with confirm. "Deleted" state with a link home. Calls `removeRecent` after a delete (R20.8).
   - Done (you, live): deleting a finished job and a running job both leave no R2 objects. The old link shows "expired or does not exist".
 
 **Checkpoint 6:** both live delete checks pass.

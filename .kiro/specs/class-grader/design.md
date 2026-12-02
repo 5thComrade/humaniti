@@ -326,6 +326,41 @@ Charts are hand-made SVG. No chart library. Each chart has a text alternative.
 Polling uses a small hook: every 3 s while active, stops on a final state.
 Components are our own in `src/components/ui/`, built with Tailwind, AnimateIcons and Motion. See `DESIGN.md`.
 
+### 14.1 Recent on this device (R20)
+
+The list lives only in the browser. The server gains no new endpoint.
+
+**Storage** (`src/lib/recent.ts`):
+
+| Part | Rule |
+|---|---|
+| Key | `class-grader:recent:v1` in `localStorage` |
+| Entry | `{ token, fileName, createdAt }`. Parsed with Zod on read. A bad entry is dropped, not fixed. |
+| `readRecent()` | Drops entries older than 7 days. Returns at most 10, newest first. |
+| `addRecent(entry)` | Removes any old entry with the same token, puts the new one first, cuts the list to 10 |
+| `removeRecent(token)` | Removes one entry |
+| No storage | Every call is wrapped in `try/catch`. On error, read gives `[]` and writes do nothing (R20.10). |
+
+**When it changes:**
+
+| Event | Change |
+|---|---|
+| Upload complete (`/complete` answers) | `addRecent`, then go to the result page (R20.1) |
+| A row's job answers 404 | `removeRecent` (R20.6) |
+| "Remove" in a row | `removeRecent` (R20.7) |
+| "Delete now" succeeds (task 6.2) | `removeRecent` (R20.8) |
+
+**UI** (`src/components/upload/RecentUploads.tsx`, on `/` under the upload card):
+
+- Renders only in the browser, after mount, because `localStorage` does not exist on the server. Before mount it renders nothing, so there is no hydration mismatch and no empty frame.
+- Hidden when the list is empty (R20.3).
+- On mount, fetches `GET /api/jobs/:token` for every row at once (at most 10). Rows not yet final are fetched again every 10 s while the page is open.
+- Each row is one link to `/r/$token`: file name, upload date, and a state badge. The badge is a colored dot plus a label (Checking, Waiting in line, Watching, Rejected, Failed). When done, it is the grade chip with its shape and score (R20.4).
+- The "Remove" button is a separate icon button beside the link, with the label "Remove <file name> from this list".
+- A footnote says: "Saved only in this browser. Clearing your browser data removes this list." (R20.9).
+
+**Job API change:** when a job is `done`, `publicJob` adds `grade` and `score` from `result.json`, so a row can show the grade with one call. This lands with Group 3.
+
 ## 15. Config
 
 Env vars (`wrangler.jsonc` `vars`, parsed with Zod in `src/server/env.ts`):
@@ -359,7 +394,7 @@ src/
   grading/                rubric, prompt, ai-schema, sanitize, grade, flags,
                           pricing, time  (pure, shared with the UI)
   components/             App components; components/ui/ for our base components
-  lib/                    Browser upload client, polling hook, formatting
+  lib/                    Browser upload client, polling hook, recent list, formatting
 scripts/
   calibration-add.ts      Saves one run's item scores (no evidence text)
   calibrate.ts            Re-grades saved scores, prints the table
@@ -404,7 +439,8 @@ No real video in tests. No network in tests.
 | Fake files | Header checks on the server. |
 | SSRF through links | Section 9. |
 | Leaked recordings | Private bucket. 15-min signed GET. 7-day lifecycle. Delete now. Gemini file deleted after use. |
-| Guessing tokens | 128 random bits. No list page. |
+| Guessing tokens | 128 random bits. No server list page. |
+| Shared computer sees recent uploads | The list is per browser, says so, and each row can be removed. It holds file names and tokens, no video. |
 | Secrets in logs | The logger drops values of known secret names and never logs URLs with signatures or class quotes. |
 | Free tier training | Paid tier key only. Noted in the README. |
 

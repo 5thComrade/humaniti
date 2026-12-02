@@ -1,11 +1,21 @@
 import { useIconHover } from "@animateicons/react";
-import { FilmIcon, RotateCcwIcon } from "@animateicons/react/lucide";
+import {
+	CheckIcon,
+	ClockIcon,
+	CloudUploadIcon,
+	FilmIcon,
+	RotateCcwIcon,
+	ShieldCheckIcon,
+} from "@animateicons/react/lucide";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
+import type { ReactNode } from "react";
 import { ProgressSteps } from "#/components/result/ProgressSteps";
 import { Alert } from "#/components/ui/Alert";
 import { buttonClass } from "#/components/ui/Button";
+import type { AnimatedIcon } from "#/components/ui/icon";
 import { formatTime } from "#/grading/time";
+import { cn } from "#/lib/cn";
 import { useJob } from "#/lib/use-job";
 import type { PublicJob } from "#/server/jobs";
 
@@ -131,6 +141,8 @@ function StateMessage({ job }: { job: PublicJob }) {
 		case "uploading":
 			return (
 				<Waiting
+					Icon={CloudUploadIcon}
+					tone="bg-average-soft text-average"
 					title="Upload not finished"
 					text="This upload did not complete. Upload the recording again."
 				/>
@@ -138,6 +150,8 @@ function StateMessage({ job }: { job: PublicJob }) {
 		case "checking":
 			return (
 				<Waiting
+					Icon={ShieldCheckIcon}
+					tone="bg-accent-soft text-accent"
 					title="Checking the file"
 					text="Reading the video header: format, length, picture and sound."
 				/>
@@ -145,28 +159,84 @@ function StateMessage({ job }: { job: PublicJob }) {
 		case "queued":
 			return (
 				<Waiting
+					Icon={ClockIcon}
+					tone="bg-good-soft text-good"
 					title="Checked and waiting in line"
-					text="The file passed every check. The analysis starts when a slot is free. You can leave this page and come back with the same link."
-				/>
+					text="The analysis starts when a slot is free. You can leave this page and come back with the same link."
+				>
+					<CheckedFacts job={job} />
+				</Waiting>
 			);
 		default:
 			return (
-				<Waiting title="Working on it" text="This page updates by itself." />
+				<Waiting
+					Icon={ClockIcon}
+					tone="bg-accent-soft text-accent"
+					title="Working on it"
+					text="This page updates by itself."
+				/>
 			);
 	}
 }
 
-function Waiting({ title, text }: { title: string; text: string }) {
+/** What the server check confirmed, in green: the file is real and complete. */
+function CheckedFacts({ job }: { job: PublicJob }) {
+	const facts = [
+		"Real video file",
+		job.durationSec !== null ? `${formatTime(job.durationSec)} long` : null,
+		"Picture and sound",
+	].filter((f): f is string => f !== null);
+	return (
+		<ul aria-label="File checks passed" className="mt-4 flex flex-wrap gap-2">
+			{facts.map((f) => (
+				<li
+					key={f}
+					className="inline-flex items-center gap-1.5 rounded-full bg-excellent-soft py-1 pr-3 pl-1.5 text-[13px] font-medium text-ink"
+				>
+					<span className="inline-flex size-4 items-center justify-center rounded-full bg-excellent text-white">
+						<CheckIcon size={11} aria-hidden className="inline-flex" />
+					</span>
+					{f}
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function Waiting({
+	Icon,
+	tone,
+	title,
+	text,
+	children,
+}: {
+	Icon: AnimatedIcon;
+	tone: string;
+	title: string;
+	text: string;
+	children?: ReactNode;
+}) {
 	return (
 		<motion.div
 			key={title}
 			initial={{ opacity: 0, y: 6 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-			className="max-w-[52ch]"
+			className="flex max-w-[60ch] gap-4"
 		>
-			<h2 className="text-[18px] leading-[26px] font-semibold">{title}</h2>
-			<p className="mt-1 text-ink-2">{text}</p>
+			<span
+				className={cn(
+					"inline-flex size-11 shrink-0 items-center justify-center rounded-xl",
+					tone,
+				)}
+			>
+				<Icon size={22} aria-hidden className="inline-flex" />
+			</span>
+			<div>
+				<h2 className="text-[18px] leading-[26px] font-semibold">{title}</h2>
+				<p className="mt-1 text-ink-2">{text}</p>
+				{children}
+			</div>
 		</motion.div>
 	);
 }

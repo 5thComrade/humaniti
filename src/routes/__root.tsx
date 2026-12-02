@@ -32,7 +32,12 @@ function RootDocument({ children }: { children: ReactNode }) {
 			<head>
 				<HeadContent />
 			</head>
-			<body>
+			<body className="relative">
+				{/* Tinted top band. Page cards overlap its lower edge. */}
+				<div
+					aria-hidden
+					className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[400px] border-b border-accent/10 bg-band"
+				/>
 				{/* Reduced motion on the device means no movement in the app (ui.md). */}
 				<MotionConfig reducedMotion="user">
 					<SiteHeader />
@@ -55,12 +60,12 @@ function SiteHeader() {
 			>
 				<span
 					aria-hidden
-					className="grid size-7 grid-cols-2 grid-rows-2 overflow-hidden rounded-md border border-ink/80"
+					className="grid size-7 grid-cols-2 grid-rows-2 overflow-hidden rounded-md shadow-[0_1px_2px_oklch(0.45_0.2_268/0.3)]"
 				>
-					<span className="bg-ink" />
+					<span className="bg-accent" />
 					<span className="bg-surface" />
 					<span className="bg-surface" />
-					<span className="bg-ink" />
+					<span className="bg-accent" />
 				</span>
 				<span className="leading-tight">
 					<span className="block text-[15px] font-semibold text-ink">
