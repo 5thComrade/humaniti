@@ -13,6 +13,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { GradeCard } from "#/components/result/GradeCard";
+import { Highlights } from "#/components/result/Highlights";
 import { ProgressSteps } from "#/components/result/ProgressSteps";
 import { RubricTable } from "#/components/result/RubricTable";
 import { Alert } from "#/components/ui/Alert";
@@ -87,6 +88,12 @@ function ResultPage() {
 				{job.result ? (
 					<div className="flex min-w-0 flex-col gap-6">
 						<GradeCard result={job.result} />
+						{job.result.outcome === "graded" && (
+							<Highlights
+								strengths={job.result.strengths}
+								fixes={job.result.fixes}
+							/>
+						)}
 						<RubricTable items={job.result.items} />
 						<p className="text-[13px] text-ink-2">
 							AI-made, check the evidence. Model {job.result.meta.model}, rubric{" "}
@@ -103,7 +110,7 @@ function ResultPage() {
 				)}
 				<aside
 					aria-label="Job progress"
-					className="rounded-2xl border border-line bg-surface p-5 shadow-card"
+					className="self-start rounded-2xl border border-line bg-surface p-5 shadow-card lg:sticky lg:top-6"
 				>
 					<ProgressSteps state={job.state} failedAt={job.failedAt} />
 					{offline && (
