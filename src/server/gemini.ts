@@ -148,7 +148,9 @@ export async function deleteFile(
 		method: "DELETE",
 		headers: headers(apiKey),
 	});
-	if (!res.ok && res.status !== 404) fail(res, "file delete");
+	// Gemini answers 403, not 404, for a file that does not exist. Both mean "already gone".
+	if (!res.ok && res.status !== 403 && res.status !== 404)
+		fail(res, "file delete");
 }
 
 const GenerateSchema = z.object({
