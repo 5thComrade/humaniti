@@ -105,7 +105,7 @@ function ResultPage() {
 					aria-label="Job progress"
 					className="rounded-2xl border border-line bg-surface p-5 shadow-card"
 				>
-					<ProgressSteps state={job.state} />
+					<ProgressSteps state={job.state} failedAt={job.failedAt} />
 					{offline && (
 						<output className="mt-4 block text-[13px] text-ink-2">
 							Lost connection. Retrying...

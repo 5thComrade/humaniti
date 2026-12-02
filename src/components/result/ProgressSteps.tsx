@@ -2,7 +2,7 @@ import { CheckIcon, XIcon } from "@animateicons/react/lucide";
 import { motion } from "motion/react";
 import { Spinner } from "#/components/ui/Spinner";
 import { cn } from "#/lib/cn";
-import type { JobState } from "#/server/jobs";
+import type { FailStage, JobState } from "#/server/jobs";
 
 type StepStatus = "done" | "current" | "todo" | "failed";
 
@@ -30,22 +30,35 @@ const CURRENT: Record<JobState, number> = {
 	ungradable: 7,
 };
 
-function statusOf(index: number, state: JobState): StepStatus {
-	const current = CURRENT[state];
+/** A failed job is red at the step where it stopped, not always at Scoring. */
+function currentIndex(state: JobState, failedAt: FailStage | null): number {
+	return state === "failed" && failedAt ? CURRENT[failedAt] : CURRENT[state];
+}
+
+function statusOf(index: number, current: number, state: JobState): StepStatus {
 	if (index < current) return "done";
 	if (index > current) return "todo";
 	return state === "rejected" || state === "failed" ? "failed" : "current";
 }
 
-/** Ticks per step (R10.3). "Waiting in line" shows only while queued. */
-export function ProgressSteps({ state }: { state: JobState }) {
-	const steps = STEPS.filter((s) => s.id !== "queued" || state === "queued");
+/** Ticks per step (R10.3). "Waiting in line" shows only while queued, or when the wait failed. */
+export function ProgressSteps({
+	state,
+	failedAt = null,
+}: {
+	state: JobState;
+	failedAt?: FailStage | null;
+}) {
+	const showQueue =
+		state === "queued" || (state === "failed" && failedAt === "queued");
+	const steps = STEPS.filter((s) => s.id !== "queued" || showQueue);
 	const indexOf = (id: string) => STEPS.findIndex((s) => s.id === id);
+	const current = currentIndex(state, failedAt);
 
 	return (
 		<ol aria-label="Progress" className="flex flex-col">
 			{steps.map((step, i) => {
-				const status = statusOf(indexOf(step.id), state);
+				const status = statusOf(indexOf(step.id), current, state);
 				const last = i === steps.length - 1;
 				return (
 					<li

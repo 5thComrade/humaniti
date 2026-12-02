@@ -21,6 +21,16 @@ export type JobState = (typeof JOB_STATES)[number];
 
 export const VIDEO_TYPES = ["video/mp4", "video/quicktime"] as const;
 
+/** Where a failed job stopped. Shown as the red step on the result page. */
+export const FAIL_STAGES = [
+	"checking",
+	"queued",
+	"sending",
+	"watching",
+	"scoring",
+] as const;
+export type FailStage = (typeof FAIL_STAGES)[number];
+
 const JobSchema = z.object({
 	token: z.string(),
 	state: z.enum(JOB_STATES),
@@ -38,6 +48,7 @@ const JobSchema = z.object({
 	analysisStartedAt: z.string().nullable().default(null),
 	grade: z.enum(GRADES).nullable().default(null),
 	score: z.number().nullable().default(null),
+	failedAt: z.enum(FAIL_STAGES).nullable().default(null),
 });
 
 export type Job = z.infer<typeof JobSchema>;
@@ -63,6 +74,7 @@ export function newJob(
 		analysisStartedAt: null,
 		grade: null,
 		score: null,
+		failedAt: null,
 	};
 }
 
@@ -105,6 +117,7 @@ export function publicJob(job: Job) {
 		analysisStartedAt: job.analysisStartedAt,
 		grade: job.grade,
 		score: job.score,
+		failedAt: job.failedAt,
 	};
 }
 

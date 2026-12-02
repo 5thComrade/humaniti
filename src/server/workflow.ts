@@ -23,7 +23,7 @@ import {
 	sendChunk,
 	startUpload,
 } from "./gemini";
-import { readJob, updateJob } from "./jobs";
+import { type FailStage, readJob, updateJob } from "./jobs";
 import { limiter } from "./limiter";
 import { log, tokenPrefix } from "./log";
 import { keys } from "./r2";
@@ -45,10 +45,17 @@ const retry = (limit: number, delaySec = 10): WorkflowStepConfig => ({
 
 /** Messages we wrote ourselves are safe to show. Anything else gets the plain one (R9.3). */
 const SAFE = /^(The AI|Waited too long|We could not|The video)/;
-const userMessage = (err: unknown) =>
-	err instanceof Error && SAFE.test(err.message)
-		? err.message
+
+/** Errors that cross a step come back as "NonRetryableError: ..." or "Error: ...". Drop that prefix. */
+const plainMessage = (err: unknown) =>
+	err instanceof Error ? err.message.replace(/^\w*Error:\s*/, "") : "";
+
+const userMessage = (err: unknown) => {
+	const message = plainMessage(err);
+	return SAFE.test(message)
+		? message
 		: "Something went wrong during the analysis.";
+};
 
 /** Turns a Gemini error into one the Workflow will or will not retry. */
 function rethrow(err: unknown): never {
@@ -66,6 +73,8 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 	async run(event: WorkflowEvent<GradePayload>, step: WorkflowStep) {
 		const { token } = event.payload;
 		let reachedGemini = false;
+		// The step the job is in, so a failure is shown where it really happened.
+		let stage: FailStage = "checking";
 		try {
 			const check = await step.do("check-file", retry(2, 5), () =>
 				checkFile(token),
@@ -73,6 +82,7 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 			if (!check.ok) return;
 
 			// 3. Wait for a running slot, at most MAX_QUEUE_WAIT_MIN (R4.5 to R4.8).
+			stage = "queued";
 			for (let i = 0; ; i++) {
 				const turn = await step.do(`acquire-${i}`, retry(3), async () => {
 					const res = await limiter(env).acquire(token, Date.now());
@@ -87,6 +97,7 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 						await limiter(env).giveBack(token);
 						await updateJob(token, {
 							state: "failed",
+							failedAt: "queued",
 							queuePosition: null,
 							error: {
 								code: "queue_timeout",
@@ -100,6 +111,7 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 				await step.sleep(`queue-wait-${i}`, `${QUEUE_POLL_SEC} seconds`);
 			}
 			reachedGemini = true;
+			stage = "sending";
 
 			// 4. Start the resumable upload under our own file id.
 			const job = await step.do("read-job", retry(3), async () => {
@@ -152,6 +164,7 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 			}
 
 			// 6. Wait until Gemini has processed the video.
+			stage = "watching";
 			const fileId = await geminiFileId(token);
 			let fileUri: string | null = null;
 			for (let i = 0; i < FILE_MAX_POLLS && !fileUri; i++) {
@@ -190,6 +203,7 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 			);
 
 			// 8. Clean, grade in code, save (R5.6, R8).
+			stage = "scoring";
 			await step.do("grade-and-save", retry(2), async () => {
 				await updateJob(token, { state: "scoring" });
 				let clean: ReturnType<typeof sanitize>;
@@ -224,12 +238,17 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 		} catch (err) {
 			log.error("workflow_failed", {
 				tokenPrefix: tokenPrefix(token),
+				stage,
 				name: err instanceof Error ? err.name : "unknown",
+				// Our own messages hold no secrets. Cut to keep log lines short.
+				detail: plainMessage(err).slice(0, 200),
 			});
 			const message = userMessage(err);
+			const failedAt = stage;
 			await step.do("mark-failed", retry(3), async () => {
 				await updateJob(token, {
 					state: "failed",
+					failedAt,
 					queuePosition: null,
 					error: { code: "analysis_failed", message },
 				});
