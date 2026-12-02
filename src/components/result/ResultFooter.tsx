@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CopyButton } from "#/components/ui/CopyButton";
 import type { Result } from "#/grading/result";
 
@@ -5,9 +6,12 @@ import type { Result } from "#/grading/result";
 export function ResultFooter({
 	result,
 	deleteAt,
+	extra,
 }: {
 	result: Result;
 	deleteAt: string;
+	/** More actions beside Copy link, such as Delete now. */
+	extra?: ReactNode;
 }) {
 	const { meta } = result;
 	const cost =
@@ -26,10 +30,13 @@ export function ResultFooter({
 					Deleted on {date}.
 				</p>
 			</div>
-			<CopyButton
-				text={typeof window === "undefined" ? "" : window.location.href}
-				label="Copy link"
-			/>
+			<div className="flex flex-wrap gap-2">
+				<CopyButton
+					text={typeof window === "undefined" ? "" : window.location.href}
+					label="Copy link"
+				/>
+				{extra}
+			</div>
 		</footer>
 	);
 }

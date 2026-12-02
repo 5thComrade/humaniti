@@ -249,19 +249,19 @@ Goal: the full result page from R11, R12 and R17.
 
 Goal: paste an `https` link to an MP4 or MOV and get the same result.
 
-- [ ] **5.1 Link guard** (Kiro)
+- [x] **5.1 Link guard** (Kiro)
   - Req: R2.1 to R2.3, R2.8
   - Blockers: Group 3
   - Work: `src/server/link-guard.ts`: IP ranges, DNS over HTTPS, manual redirects.
   - Done: `tests/link-guard.test.ts` passes.
 
-- [ ] **5.2 Link API and download step** (Kiro)
+- [x] **5.2 Link API and download step** (Kiro)
   - Req: R2.4 to R2.7, R2.9, R4.2
   - Blockers: 5.1
   - Work: `POST /api/links`. Workflow step `download` streams into R2 multipart and stops past the max size.
   - Done: `pnpm check` passes.
 
-- [ ] **5.3 Link tab** (Kiro, impeccable)
+- [x] **5.3 Link tab** (Kiro, impeccable)
   - Req: R2, R16.8
   - Blockers: 5.2
   - Work: `LinkForm` tab in the upload card. Loading text "Checking link...".

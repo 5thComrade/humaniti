@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { deleteJob } from "#/server/delete-job";
 import { handle, NOT_FOUND } from "#/server/errors";
 import { publicJob, readJob } from "#/server/jobs";
 import { readResult } from "#/server/results";
@@ -26,6 +27,14 @@ export const Route = createFileRoute("/api/jobs/$token")({
 						{ ...publicJob(job), result },
 						{ headers: { "cache-control": "no-store" } },
 					);
+				}),
+			/** DELETE /api/jobs/:token: "Delete now". Anyone with the link may delete (R18.6). */
+			DELETE: ({ params }) =>
+				handle("jobs_delete", async () => {
+					const token = TokenSchema.safeParse(params.token);
+					if (!token.success) throw NOT_FOUND();
+					if (!(await deleteJob(token.data))) throw NOT_FOUND();
+					return new Response(null, { status: 204 });
 				}),
 		},
 	},

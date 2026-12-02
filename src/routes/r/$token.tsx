@@ -12,8 +12,9 @@ import {
 } from "@animateicons/react/lucide";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { ClassTimeline } from "#/components/result/ClassTimeline";
+import { DeleteNow } from "#/components/result/DeleteDialog";
 import { GradeCard } from "#/components/result/GradeCard";
 import { Highlights } from "#/components/result/Highlights";
 import { ItemBars } from "#/components/result/ItemBars";
@@ -70,7 +71,10 @@ function GradeAnother({ label = "Grade another class" }: { label?: string }) {
 function ResultPage() {
 	const { token } = Route.useParams();
 	const view = useJob(token);
+	const [deleted, setDeleted] = useState(false);
+	const onDeleted = () => setDeleted(true);
 
+	if (deleted) return <DeletedView />;
 	if (view.kind === "loading") return <LoadingView />;
 	if (view.kind === "missing") {
 		return (
@@ -92,7 +96,12 @@ function ResultPage() {
 		return (
 			<div className="pt-6 sm:pt-10">
 				<FileHeader job={job} />
-				<FinishedResult token={token} job={job} result={job.result} />
+				<FinishedResult
+					token={token}
+					job={job}
+					result={job.result}
+					onDeleted={onDeleted}
+				/>
 			</div>
 		);
 	}
@@ -113,6 +122,13 @@ function ResultPage() {
 							Lost connection. Retrying...
 						</output>
 					)}
+					<div className="mt-4 border-t border-line pt-4">
+						<DeleteNow
+							token={token}
+							running={job.state !== "rejected" && job.state !== "failed"}
+							onDeleted={onDeleted}
+						/>
+					</div>
 				</aside>
 			</div>
 		</div>
@@ -127,10 +143,12 @@ function FinishedResult({
 	token,
 	job,
 	result,
+	onDeleted,
 }: {
 	token: string;
 	job: PublicJob;
 	result: Result;
+	onDeleted: () => void;
 }) {
 	const graded = result.outcome === "graded";
 	return (
@@ -155,9 +173,27 @@ function FinishedResult({
 				)}
 				{graded && <ItemBars items={result.items} />}
 				<RubricTable items={result.items} />
-				<ResultFooter result={result} deleteAt={job.deleteAt} />
+				<ResultFooter
+					result={result}
+					deleteAt={job.deleteAt}
+					extra={
+						<DeleteNow token={token} running={false} onDeleted={onDeleted} />
+					}
+				/>
 			</div>
 		</PlayerProvider>
+	);
+}
+
+/** After "Delete now" (R18.5). */
+function DeletedView() {
+	return (
+		<div className="mx-auto max-w-[560px] pt-16">
+			<Alert tone="success" title="Deleted" action={<GradeAnother />}>
+				The recording and its result are gone. This link no longer opens
+				anything.
+			</Alert>
+		</div>
 	);
 }
 

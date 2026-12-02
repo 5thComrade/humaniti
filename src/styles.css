@@ -79,6 +79,18 @@ a {
 	font-variant-numeric: tabular-nums;
 }
 
+/* The delete dialog fades in and scales from 0.97 (DESIGN.md, motion). */
+@keyframes dialog-in {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	::before,
