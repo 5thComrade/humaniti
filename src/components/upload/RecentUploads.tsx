@@ -113,7 +113,7 @@ function Row({
 				onBlur={() => remove.ref.current?.stopAnimation()}
 				aria-label={`Remove ${entry.fileName} from this list`}
 				title="Remove from this list"
-				className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-ground hover:text-ink"
+				className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-ground hover:text-ink"
 			>
 				<XIcon ref={remove.ref} size={15} aria-hidden className="inline-flex" />
 			</button>

@@ -126,7 +126,7 @@ export function UploadCard({ limits }: { limits: Limits }) {
 	return (
 		<section
 			aria-labelledby={`${inputId}-title`}
-			className="rounded-2xl border border-line bg-surface p-2 shadow-card"
+			className="flex flex-col gap-2"
 		>
 			<h2 id={`${inputId}-title`} className="sr-only">
 				Upload a class recording
@@ -145,7 +145,7 @@ export function UploadCard({ limits }: { limits: Limits }) {
 			/>
 
 			{!(phase.kind === "uploading" || phase.kind === "starting") && (
-				<div className="p-1 pb-2">
+				<div>
 					<Tabs
 						label="How to add the recording"
 						idBase={inputId}
@@ -193,7 +193,7 @@ export function UploadCard({ limits }: { limits: Limits }) {
 						"flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center transition-colors duration-150 sm:py-14",
 						dragging
 							? "border-accent bg-accent-soft"
-							: "border-accent/25 bg-accent-soft/40 hover:border-accent/45",
+							: "border-accent/30 bg-surface shadow-card hover:border-accent/55",
 					)}
 				>
 					<span
@@ -231,7 +231,7 @@ export function UploadCard({ limits }: { limits: Limits }) {
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0 }}
 						transition={{ duration: 0.15 }}
-						className="p-2 pt-3"
+						className="pt-1"
 					>
 						<Alert
 							tone="error"
@@ -261,7 +261,7 @@ export function UploadCard({ limits }: { limits: Limits }) {
 					</motion.div>
 				)}
 			</AnimatePresence>
-			<p className="px-4 pt-3 pb-2 text-center text-[13px] text-ink-2">
+			<p className="px-4 pt-1 text-center text-[13px] text-ink-2">
 				Recordings stay private and are deleted after 7 days. Only you get the
 				result link.
 			</p>
@@ -285,7 +285,7 @@ function UploadingView({
 			: null;
 
 	return (
-		<div className="rounded-xl bg-ground/60 px-6 py-10 sm:px-10">
+		<div className="rounded-xl border border-line bg-surface px-6 py-10 shadow-card sm:px-10">
 			<div className="flex items-start gap-4">
 				<span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-2">
 					<FilmIcon size={18} aria-hidden className="inline-flex" />

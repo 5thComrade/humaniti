@@ -255,7 +255,7 @@ function StateMessage({ job }: { job: PublicJob }) {
 			) : (
 				<Waiting
 					Icon={CloudUploadIcon}
-					tone="bg-average-soft text-average"
+					tone="bg-average-soft text-average-ink"
 					title="Upload not finished"
 					text="This upload did not complete. Upload the recording again."
 				/>
