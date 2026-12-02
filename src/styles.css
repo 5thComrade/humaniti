@@ -14,7 +14,9 @@
 	--color-ink-2: oklch(0.45 0.015 260);
 	--color-ink-3: oklch(0.62 0.01 260);
 	--color-accent: oklch(0.52 0.19 268);
+	--color-accent-strong: oklch(0.45 0.2 268);
 	--color-accent-soft: oklch(0.95 0.03 268);
+	--color-band: oklch(0.962 0.024 268);
 
 	--color-poor: oklch(0.55 0.19 25);
 	--color-poor-soft: oklch(0.96 0.03 25);

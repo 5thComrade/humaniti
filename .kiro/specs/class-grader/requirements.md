@@ -235,7 +235,7 @@ All limits are env vars with these defaults.
 **Story:** As 8x8, I want recordings kept private and short-lived, so that children's classes stay safe.
 
 1. THE SYSTEM SHALL store recordings and results in a private R2 bucket.
-2. THE SYSTEM SHALL have no list page and no search. Only the token link opens a result.
+2. THE SYSTEM SHALL have no server list of jobs and no search. Only the token link opens a result. The "Recent on this device" list (R20) lives only in the user's browser.
 3. An R2 lifecycle rule SHALL delete recordings and results after 7 days.
 4. WHEN a token is unknown or expired, THE SYSTEM SHALL show "This result has expired or does not exist".
 5. THE SYSTEM SHALL keep secrets in Cloudflare secrets and a git-ignored `.dev.vars`.
@@ -324,6 +324,21 @@ All limits are env vars with these defaults.
 3. THE SYSTEM SHALL be built for desktop first.
 4. THE SYSTEM SHALL still work on a phone: no sideways scroll, all actions reachable.
 
+## R20. Recent uploads on this device
+
+**Story:** As a reviewer, I want to find my recent uploads again, so that I do not lose a result when I leave its page.
+
+1. WHEN an upload starts a job, THE SYSTEM SHALL save its token, file name and upload time in this browser's local storage.
+2. THE SYSTEM SHALL keep at most 10 entries, newest first.
+3. WHEN there is at least one entry, THE SYSTEM SHALL show a "Recent on this device" list on the home page. WHEN there is none, the list SHALL not show.
+4. Each row SHALL show the file name, the upload date and the current state, plus the grade when done. The row SHALL link to its result page.
+5. THE SYSTEM SHALL read each row's state from `GET /api/jobs/:token`. It SHALL NOT add any server endpoint that lists jobs.
+6. WHEN a job answers 404, or its entry is older than 7 days, THE SYSTEM SHALL drop the entry.
+7. Each row SHALL have a "Remove" button that removes the entry from this device only. The recording is not deleted.
+8. WHEN the user deletes a job with "Delete now" (R18), THE SYSTEM SHALL drop its entry.
+9. THE SYSTEM SHALL say that the list lives only in this browser.
+10. WHEN local storage is not available, THE SYSTEM SHALL hide the list, and uploads SHALL still work.
+
 ---
 
 ## Out of scope
@@ -340,6 +355,7 @@ All limits are env vars with these defaults.
 | Other languages for the UI | English UI only |
 | Live or streaming classes | Recorded files only |
 | Teacher-level reports across classes | Batch IDs are not teacher IDs |
+| Upload history across devices | Needs accounts. R20 is per browser only. |
 | Preview environments | One environment only |
 
 ## Do not build on this yet

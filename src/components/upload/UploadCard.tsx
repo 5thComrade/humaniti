@@ -156,15 +156,15 @@ export function UploadCard({ limits }: { limits: Limits }) {
 						"flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center transition-colors duration-150 sm:py-14",
 						dragging
 							? "border-accent bg-accent-soft"
-							: "border-line bg-ground/60",
+							: "border-accent/25 bg-accent-soft/40 hover:border-accent/45",
 					)}
 				>
 					<span
 						className={cn(
-							"mb-4 inline-flex size-12 items-center justify-center rounded-full border bg-surface transition-colors",
+							"mb-4 inline-flex size-12 items-center justify-center rounded-full transition-colors",
 							dragging
-								? "border-accent/40 text-accent"
-								: "border-line text-ink-2",
+								? "bg-accent text-white"
+								: "bg-surface text-accent shadow-card ring-1 ring-accent/15",
 						)}
 					>
 						<CloudUploadIcon size={22} aria-hidden className="inline-flex" />

@@ -43,22 +43,33 @@ export function ProgressSteps({ state }: { state: JobState }) {
 	const indexOf = (id: string) => STEPS.findIndex((s) => s.id === id);
 
 	return (
-		<ol aria-label="Progress" className="flex flex-col gap-1">
-			{steps.map((step) => {
+		<ol aria-label="Progress" className="flex flex-col">
+			{steps.map((step, i) => {
 				const status = statusOf(indexOf(step.id), state);
+				const last = i === steps.length - 1;
 				return (
 					<li
 						key={step.id}
 						aria-current={status === "current" ? "step" : undefined}
-						className="flex items-center gap-3 py-1.5"
+						className="relative flex items-center gap-3 py-2"
 					>
+						{/* Rail to the next step: green once this step is done. */}
+						{!last && (
+							<span
+								aria-hidden
+								className={cn(
+									"absolute top-[calc(50%+12px)] left-[11px] h-[calc(100%-24px)] w-0.5 rounded-full transition-colors duration-300",
+									status === "done" ? "bg-excellent/60" : "bg-line",
+								)}
+							/>
+						)}
 						<StepMark status={status} />
 						<span
 							className={cn(
 								"text-[14px]",
 								status === "todo" && "text-ink-3",
 								status === "current" && "font-medium text-ink",
-								status === "done" && "text-ink-2",
+								status === "done" && "text-ink",
 								status === "failed" && "font-medium text-poor",
 							)}
 						>
@@ -83,8 +94,19 @@ export function ProgressSteps({ state }: { state: JobState }) {
 function StepMark({ status }: { status: StepStatus }) {
 	if (status === "current") {
 		return (
-			<span className="inline-flex size-6 items-center justify-center rounded-full bg-accent-soft text-accent">
-				<Spinner className="size-3.5" />
+			<span className="relative inline-flex size-6 items-center justify-center rounded-full bg-accent text-white">
+				{/* A soft ring that pulses: this step is live and the page updates by itself. */}
+				<motion.span
+					aria-hidden
+					className="absolute inset-0 rounded-full bg-accent"
+					animate={{ scale: [1, 1.7], opacity: [0.35, 0] }}
+					transition={{
+						duration: 1.6,
+						repeat: Number.POSITIVE_INFINITY,
+						ease: "easeOut",
+					}}
+				/>
+				<Spinner className="relative size-3.5" />
 			</span>
 		);
 	}
@@ -97,7 +119,7 @@ function StepMark({ status }: { status: StepStatus }) {
 				transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
 				className={cn(
 					"inline-flex size-6 items-center justify-center rounded-full text-white",
-					status === "done" ? "bg-ink" : "bg-poor",
+					status === "done" ? "bg-excellent" : "bg-poor",
 				)}
 			>
 				<Icon size={14} aria-hidden className="inline-flex" />
@@ -107,7 +129,7 @@ function StepMark({ status }: { status: StepStatus }) {
 	return (
 		<span
 			aria-hidden
-			className="inline-flex size-6 rounded-full border border-dashed border-line"
+			className="inline-flex size-6 rounded-full border-2 border-line bg-surface"
 		/>
 	);
 }

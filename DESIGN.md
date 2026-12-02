@@ -25,7 +25,11 @@ Ink on a cool white ground. Color does real jobs only: grade bands, states and t
 | `--ink-2` | `oklch(0.45 0.015 260)` | Secondary text |
 | `--ink-3` | `oklch(0.62 0.01 260)` | Hints, placeholders (large text only) |
 | `--accent` | `oklch(0.52 0.19 268)` | Focus ring, links, "AI is working" state |
-| `--accent-soft` | `oklch(0.95 0.03 268)` | Selected row, drop target hover |
+| `--accent-strong` | `oklch(0.45 0.2 268)` | Primary button hover |
+| `--accent-soft` | `oklch(0.95 0.03 268)` | Selected row, drop zone fill |
+| `--band` | `oklch(0.962 0.024 268)` | Tinted band behind the top 400 px of every page |
+
+Primary buttons, the logo mark and the drop zone use the accent. Done steps and passed checks use the Excellent green. The home page shows the 4 grades as colored chips with their score ranges.
 
 Grade scale. Each band also has a text label and a shape, so color is never the only signal.
 
