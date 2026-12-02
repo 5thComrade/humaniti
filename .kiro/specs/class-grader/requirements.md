@@ -93,7 +93,7 @@ All limits are env vars with these defaults.
 3. WHEN the per-IP limit is hit, THE SYSTEM SHALL refuse with "Try again in N minutes".
 4. WHEN the daily app limit is hit, THE SYSTEM SHALL refuse with "Daily limit reached, try again tomorrow".
 5. WHEN 3 jobs are already running, THE SYSTEM SHALL put the new job in line and show its place, for example "Waiting in line, 2nd".
-6. A job SHALL count against the per-IP and daily limits as soon as it joins the line.
+6. A job SHALL count against the per-IP and daily limits as soon as it is requested. WHEN the server check rejects the file (R3), THE SYSTEM SHALL give its counts back, because a rejected file never reaches the AI.
 7. WHEN 10 jobs are already waiting, THE SYSTEM SHALL refuse with "The app is busy, try again in a few minutes".
 8. WHEN a job waits in line for over 30 min, THE SYSTEM SHALL fail it with "Waited too long, try again" and give its counts back.
 9. WHEN a job ends (success, failure, rejection or deletion), THE SYSTEM SHALL free its running slot and start the next job in line.

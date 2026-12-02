@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { z } from "zod";
+import { GRADES } from "../grading/rubric";
 import { keys } from "./r2";
 
 /** Job states from design section 5. */
@@ -32,6 +33,11 @@ const JobSchema = z.object({
 	uploadId: z.string().nullable(),
 	durationSec: z.number().nonnegative().nullable(),
 	error: z.object({ code: z.string(), message: z.string() }).nullable(),
+	// Added in Group 3. Defaults keep older job files readable.
+	queuePosition: z.number().int().positive().nullable().default(null),
+	analysisStartedAt: z.string().nullable().default(null),
+	grade: z.enum(GRADES).nullable().default(null),
+	score: z.number().nullable().default(null),
 });
 
 export type Job = z.infer<typeof JobSchema>;
@@ -53,6 +59,10 @@ export function newJob(
 		deleteAt: deleteAt.toISOString(),
 		durationSec: null,
 		error: null,
+		queuePosition: null,
+		analysisStartedAt: null,
+		grade: null,
+		score: null,
 	};
 }
 
@@ -91,6 +101,10 @@ export function publicJob(job: Job) {
 		createdAt: job.createdAt,
 		deleteAt: job.deleteAt,
 		error: job.error,
+		queuePosition: job.queuePosition,
+		analysisStartedAt: job.analysisStartedAt,
+		grade: job.grade,
+		score: job.score,
 	};
 }
 

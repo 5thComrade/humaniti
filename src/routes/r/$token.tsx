@@ -3,14 +3,18 @@ import {
 	CheckIcon,
 	ClockIcon,
 	CloudUploadIcon,
+	EyeIcon,
 	FilmIcon,
+	GaugeIcon,
 	RotateCcwIcon,
 	ShieldCheckIcon,
 } from "@animateicons/react/lucide";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { GradeCard } from "#/components/result/GradeCard";
 import { ProgressSteps } from "#/components/result/ProgressSteps";
+import { RubricTable } from "#/components/result/RubricTable";
 import { Alert } from "#/components/ui/Alert";
 import { buttonClass } from "#/components/ui/Button";
 import type { AnimatedIcon } from "#/components/ui/icon";
@@ -30,6 +34,14 @@ export const Route = createFileRoute("/r/$token")({
 });
 
 const mb = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
+
+const ordinal = (n: number) => {
+	const tail =
+		n % 100 >= 11 && n % 100 <= 13
+			? "th"
+			: (["th", "st", "nd", "rd"][n % 10] ?? "th");
+	return `${n}${tail}`;
+};
 
 function GradeAnother({ label = "Grade another class" }: { label?: string }) {
 	const { ref, triggerProps } = useIconHover();
@@ -72,9 +84,23 @@ function ResultPage() {
 		<div className="pt-6 sm:pt-10">
 			<FileHeader job={job} />
 			<div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-				<div className="flex min-h-[280px] flex-col justify-center rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
-					<StateMessage job={job} />
-				</div>
+				{job.result ? (
+					<div className="flex min-w-0 flex-col gap-6">
+						<GradeCard result={job.result} />
+						<RubricTable items={job.result.items} />
+						<p className="text-[13px] text-ink-2">
+							AI-made, check the evidence. Model {job.result.meta.model}, rubric{" "}
+							{job.result.meta.rubricVersion}
+							{job.result.meta.costUsd !== null &&
+								`, AI cost $${job.result.meta.costUsd.toFixed(2)}`}
+							.
+						</p>
+					</div>
+				) : (
+					<div className="flex min-h-[280px] flex-col justify-center rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
+						<StateMessage job={job} />
+					</div>
+				)}
 				<aside
 					aria-label="Job progress"
 					className="rounded-2xl border border-line bg-surface p-5 shadow-card"
@@ -161,11 +187,42 @@ function StateMessage({ job }: { job: PublicJob }) {
 				<Waiting
 					Icon={ClockIcon}
 					tone="bg-good-soft text-good"
-					title="Checked and waiting in line"
+					title={
+						job.queuePosition && job.queuePosition > 1
+							? `Checked and waiting in line, ${ordinal(job.queuePosition)}`
+							: "Checked, starting soon"
+					}
 					text="The analysis starts when a slot is free. You can leave this page and come back with the same link."
 				>
 					<CheckedFacts job={job} />
 				</Waiting>
+			);
+		case "sending":
+			return (
+				<Waiting
+					Icon={CloudUploadIcon}
+					tone="bg-accent-soft text-accent"
+					title="Sending the recording to the AI"
+					text={timeLeftText(job)}
+				/>
+			);
+		case "watching":
+			return (
+				<Waiting
+					Icon={EyeIcon}
+					tone="bg-good-soft text-good"
+					title="The AI is watching and listening"
+					text={timeLeftText(job)}
+				/>
+			);
+		case "scoring":
+			return (
+				<Waiting
+					Icon={GaugeIcon}
+					tone="bg-excellent-soft text-excellent"
+					title="Scoring"
+					text="Checking the evidence and setting the grade in code."
+				/>
 			);
 		default:
 			return (
@@ -177,6 +234,19 @@ function StateMessage({ job }: { job: PublicJob }) {
 				/>
 			);
 	}
+}
+
+/** A rough guess from the video length (R10.5). Tuned after the first real runs. */
+function timeLeftText(job: PublicJob): string {
+	const minutes = Math.ceil(2 + ((job.durationSec ?? 1800) / 60) * 0.08);
+	const started = job.analysisStartedAt
+		? Date.parse(job.analysisStartedAt)
+		: Date.now();
+	const left = Math.max(
+		1,
+		Math.round(minutes - (Date.now() - started) / 60_000),
+	);
+	return `About ${left} min left. You can leave this page and come back with the same link.`;
 }
 
 /** What the server check confirmed, in green: the file is real and complete. */

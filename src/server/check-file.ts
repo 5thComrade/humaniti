@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { getConfig } from "./env";
 import { fileVerdict } from "./file-rules";
 import { updateJob } from "./jobs";
+import { limiter } from "./limiter";
 import { log, tokenPrefix } from "./log";
 import { inspectMp4, type RangeReader } from "./mp4";
 import { keys } from "./r2";
@@ -35,6 +36,7 @@ export async function checkFile(token: string): Promise<CheckResult> {
 				message: "The upload did not arrive. Please upload it again.",
 			},
 		});
+		await limiter(env).giveBack(token);
 		return { ok: false };
 	}
 
@@ -47,6 +49,8 @@ export async function checkFile(token: string): Promise<CheckResult> {
 
 	if (!verdict.ok) {
 		await env.BUCKET.delete(key);
+		// A rejected file never reaches the AI, so it does not use up the limits (R4.6).
+		await limiter(env).giveBack(token);
 		await updateJob(token, {
 			state: "rejected",
 			error: { code: verdict.code, message: verdict.message },

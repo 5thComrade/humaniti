@@ -18,10 +18,11 @@ const Body = z.object({
 const EXT = /\.(mp4|mov)$/i;
 
 function limitMessage(
-	code: "ip_limit" | "daily_limit",
+	code: "ip_limit" | "daily_limit" | "busy",
 	retryAfterSec: number,
 ): string {
 	if (code === "daily_limit") return "Daily limit reached, try again tomorrow.";
+	if (code === "busy") return "The app is busy, try again in a few minutes.";
 	const minutes = Math.max(1, Math.ceil(retryAfterSec / 60));
 	return `Upload limit reached. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
 }
