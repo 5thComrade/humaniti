@@ -7,9 +7,7 @@
 	"name": "humaniti",
 	// Newest date the installed runtime (workerd 1.20261123) supports.
 	"compatibility_date": "2026-11-23",
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
+	"compatibility_flags": ["nodejs_compat"],
 	"main": "src/server.ts",
 	"observability": {
 		"enabled": true
@@ -34,9 +32,7 @@
 	"migrations": [
 		{
 			"tag": "v1",
-			"new_sqlite_classes": [
-				"Limiter"
-			]
+			"new_sqlite_classes": ["Limiter"]
 		}
 	],
 	"workflows": [

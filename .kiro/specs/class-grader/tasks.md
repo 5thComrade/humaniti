@@ -63,7 +63,7 @@ Goal: an empty app deploys from `master` through Workers Builds.
   - Work: `src/server.ts` as the Worker entry. Empty `Limiter` and `GradeWorkflow` classes. `wrangler.jsonc` with `BUCKET`, `LIMITER`, `GRADE_WORKFLOW`, the env vars from design section 15, and the Durable Object migration. `src/server/env.ts` parses env with Zod.
   - Done: `pnpm check` passes. `wrangler types` gives an `Env` with all bindings.
 
-- [ ] **0.5 Cloudflare and Google setup** (you, with Kiro's steps)
+- [x] **0.5 Cloudflare and Google setup** (you, with Kiro's steps)
   - Req: R4.12, R13.1, R13.3, R13.5, R16.7
   - Blockers: 0.4
   - Work: Workers Paid plan. Private R2 bucket. Lifecycle rules from design section 4. R2 API token for this bucket only. Gemini key from a paid-tier project, with a budget alert. Local `.dev.vars` with `GEMINI_API_KEY`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `IP_HASH_SALT`. Empty GitHub repo.
