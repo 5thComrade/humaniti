@@ -183,3 +183,14 @@ export class Limiter extends DurableObject<Env> {
 }
 
 export const limiter = (env: Env) => env.LIMITER.getByName("global");
+
+/** The user's message for a refused reserve (R4.3, R4.4, R4.7). */
+export function limitMessage(
+	code: "ip_limit" | "daily_limit" | "busy",
+	retryAfterSec: number,
+): string {
+	if (code === "daily_limit") return "Daily limit reached, try again tomorrow.";
+	if (code === "busy") return "The app is busy, try again in a few minutes.";
+	const minutes = Math.max(1, Math.ceil(retryAfterSec / 60));
+	return `Upload limit reached. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+}

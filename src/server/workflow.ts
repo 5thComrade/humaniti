@@ -11,6 +11,7 @@ import { buildPrompt, PROMPT_VERSION } from "../grading/prompt";
 import { buildResult } from "../grading/result";
 import { sanitize } from "../grading/sanitize";
 import { checkFile } from "./check-file";
+import { downloadLink } from "./download";
 import { getConfig } from "./env";
 import {
 	analyse,
@@ -82,6 +83,17 @@ export class GradeWorkflow extends WorkflowEntrypoint<Env, GradePayload> {
 		// The step the job is in, so a failure is shown where it really happened.
 		let stage: FailStage = "checking";
 		try {
+			// 1. Links only: stream the file into R2 first (R2.7, R2.9).
+			const { url } = event.payload;
+			if (event.payload.source === "link" && url) {
+				const got = await step.do(
+					"download",
+					{ ...retry(2, 15), timeout: "30 minutes" },
+					() => downloadLink(token, url),
+				);
+				if (!got.ok) return;
+			}
+
 			const check = await step.do("check-file", retry(2, 5), () =>
 				checkFile(token),
 			);

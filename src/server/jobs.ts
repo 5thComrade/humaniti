@@ -107,6 +107,7 @@ export async function updateJob(
 export function publicJob(job: Job) {
 	return {
 		state: job.state,
+		source: job.source,
 		fileName: job.fileName,
 		size: job.size,
 		durationSec: job.durationSec,

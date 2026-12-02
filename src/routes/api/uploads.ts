@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getConfig } from "#/server/env";
 import { ApiError, handle, readBody } from "#/server/errors";
 import { newJob, writeJob } from "#/server/jobs";
-import { limiter } from "#/server/limiter";
+import { limiter, limitMessage } from "#/server/limiter";
 import { log, tokenPrefix } from "#/server/log";
 import { createMultipart, keys, PART_SIZE, presignParts } from "#/server/r2";
 import { hashIp, newToken } from "#/server/token";
@@ -16,16 +16,6 @@ const Body = z.object({
 });
 
 const EXT = /\.(mp4|mov)$/i;
-
-function limitMessage(
-	code: "ip_limit" | "daily_limit" | "busy",
-	retryAfterSec: number,
-): string {
-	if (code === "daily_limit") return "Daily limit reached, try again tomorrow.";
-	if (code === "busy") return "The app is busy, try again in a few minutes.";
-	const minutes = Math.max(1, Math.ceil(retryAfterSec / 60));
-	return `Upload limit reached. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
-}
 
 /**
  * POST /api/uploads: checks the file facts, reserves the limits, then hands the
