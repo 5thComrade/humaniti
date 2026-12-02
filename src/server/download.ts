@@ -79,6 +79,19 @@ export async function downloadLink(
 	let headerChecked = false;
 	let isQuickTime = false;
 
+	/** Copies the first `size` buffered bytes without taking them. */
+	const peek = (size: number): Uint8Array => {
+		const out = new Uint8Array(Math.min(size, bufferedBytes));
+		let at = 0;
+		for (const c of buffered) {
+			if (at >= out.length) break;
+			const part = c.subarray(0, out.length - at);
+			out.set(part, at);
+			at += part.length;
+		}
+		return out;
+	};
+
 	/** Joins the buffered chunks and cuts off exactly `size` bytes. */
 	const take = (size: number): Uint8Array => {
 		const all = new Uint8Array(bufferedBytes);
@@ -112,9 +125,8 @@ export async function downloadLink(
 			}
 			// The first bytes must be an MP4 or MOV header (R2.4).
 			if (!headerChecked && (bufferedBytes >= 64 || done)) {
-				const head = take(bufferedBytes);
-				buffered = [head.slice()];
-				const ftyp = parseFtyp(head.subarray(0, 64));
+				// Peek at the first 64 bytes. The buffer itself is left as it is.
+				const ftyp = parseFtyp(peek(64));
 				if (!ftyp.ok) {
 					await reader.cancel();
 					await upload.abort();
