@@ -24,9 +24,10 @@ function fail(res: Response, what: string): never {
 	const retry = res.status === 429 || res.status >= 500;
 	throw new GeminiError(
 		res.status,
+		// The HTTP status at the end makes a failure easy to trace. It holds nothing secret.
 		retry
-			? `The AI service is busy (${what}). Please try again in a few minutes.`
-			: `The AI service refused the ${what}.`,
+			? `The AI service is busy (${what}, HTTP ${res.status}). Please try again in a few minutes.`
+			: `The AI service refused the ${what} (HTTP ${res.status}).`,
 		retry,
 	);
 }
