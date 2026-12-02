@@ -173,31 +173,31 @@ Goal: drop a file on the home page, it lands in R2, the server checks it, and th
 
 Goal: a checked file is queued, sent to Gemini, graded, and saved. The result page shows the grade and the rubric table.
 
-- [ ] **3.1 Queue and slots** (Kiro)
+- [x] **3.1 Queue and slots** (Kiro)
   - Req: R4.5 to R4.10
   - Blockers: Group 2
   - Work: Limiter `enqueue`, `acquire`, `release`, `alarm`. Workflow loop `acquire-n` with `sleep 15 s`, queue place in `job.json`, 30-min timeout with `giveBack`.
   - Done: `pnpm check` passes. Manual check in 3.5.
 
-- [ ] **3.2 Gemini client** (Kiro)
+- [x] **3.2 Gemini client** (Kiro)
   - Req: R5.2 to R5.4, R5.8, R5.9, R4.12
   - Blockers: Group 1
   - Work: `src/server/gemini.ts` by REST: resumable start, chunk with offset, query on retry, finalize, get file, delete file, `generateContent` with the fields in design section 11. Kiro checks the model page for thinking and temperature defaults first.
   - Done: `pnpm check` passes.
 
-- [ ] **3.3 Workflow steps 4 to 9** (Kiro)
+- [x] **3.3 Workflow steps 4 to 9** (Kiro)
   - Req: R5.1, R5.6, R5.7, R5.8, R9.1 to R9.3
   - Blockers: 3.1, 3.2
   - Work: `gemini-start`, `gemini-chunk-n` (8 MiB), `gemini-wait-n`, `analyse`, `grade-and-save`, `cleanup` in `try/finally`. User-safe error messages.
   - Done: `pnpm check` passes.
 
-- [ ] **3.4 Basic result view** (Kiro, impeccable)
+- [x] **3.4 Basic result view** (Kiro, impeccable)
   - Req: R11.1, R11.2, R11.7
   - Blockers: 3.3
   - Work: grade card and rubric table, so the pipeline can be checked. Group 4 finishes the page. `publicJob` adds `grade` and `score` for done jobs (needed by 4.5).
   - Done: renders a saved `result.json`.
 
-- [ ] **3.5 First real run** (you)
+- [x] **3.5 First real run** (you)
   - Req: R5, R6, R8
   - Blockers: 3.4
   - Work: upload B558 (the shortest sample) on the live app.

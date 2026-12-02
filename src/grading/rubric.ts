@@ -2,7 +2,7 @@
  * The rubric: items, weights, bands and caps.
  * Change any of these only with a new RUBRIC_VERSION (R8.7, R8.8).
  */
-export const RUBRIC_VERSION = "2026-12-02.1";
+export const RUBRIC_VERSION = "2026-12-02.2";
 
 export const ITEM_IDS = [
 	"energy_warmth",
@@ -41,9 +41,9 @@ export const RUBRIC: readonly RubricItem[] = [
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
-			1: "Flat, cold or stern voice. Sounds bored. Little praise.",
-			3: "Polite and steady, but low energy.",
-			5: "Lively, warm, smiling voice. Praises the children often.",
+			1: "Flat, cold or stern voice. Sounds bored or tired. Praise is rare.",
+			3: "Warm at times, but often flat or routine. Praise is short and repeated, such as 'good' or 'well played'.",
+			5: "Lively and warm for the whole class: a varied voice, smiles, real excitement, specific praise.",
 		},
 	},
 	{
@@ -53,9 +53,9 @@ export const RUBRIC: readonly RubricItem[] = [
 		notApplicableWhen: null,
 		flag: null,
 		anchors: {
-			1: "Jumps straight into the lesson or revision. No greeting, no warm-up.",
-			3: "Short greeting, little personal talk.",
-			5: "Warm greeting, chats with the children, introduces the topic clearly.",
+			1: "No greeting, or jumps straight into the lesson or revision.",
+			3: "Greets each child by name, has a little personal chat, then states the topic.",
+			5: "Introduces themselves, chats warmly with each child, a short warm-up, then frames the topic clearly.",
 		},
 	},
 	{
@@ -74,12 +74,13 @@ export const RUBRIC: readonly RubricItem[] = [
 		id: "new_joiner_intro",
 		label: "Self-intro time for new joiners",
 		weight: 8,
-		notApplicableWhen: "No new child joins this class.",
+		notApplicableWhen:
+			"Every child is there from the start of the class and none is said to be new to the batch.",
 		flag: null,
 		anchors: {
-			1: "A new child joins and gets no chance to introduce themselves.",
-			3: "The new child gets a brief hello only.",
-			5: "The new child is welcomed and given time to introduce themselves.",
+			1: "A child joins after the start, or is new to the batch, and is only greeted. No invitation to introduce themselves.",
+			3: "The joiner is asked a quick question, such as their name, but gets no real welcome.",
+			5: "The teacher invites the joiner to introduce themselves and welcomes them warmly.",
 		},
 	},
 	{

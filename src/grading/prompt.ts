@@ -2,7 +2,7 @@ import { RUBRIC } from "./rubric";
 import { formatTime } from "./time";
 
 /** Change with any edit to the prompt text below. */
-export const PROMPT_VERSION = "2026-12-02.1";
+export const PROMPT_VERSION = "2026-12-02.2";
 
 function rubricText(): string {
 	return RUBRIC.map((item) => {
@@ -37,6 +37,16 @@ Score the teacher against the rubric below. Answer only in the given JSON shape.
 - Camera off counts only after the class has started. Give the timestamps.
 - A teacher tile that shows only a name while teaching counts as camera off.
 - The 8x8 background is black with a white "8x8" logo. It matters little.
+
+# How strict to be
+- Score like a strict 8x8 reviewer. A 5 means there is nothing to improve.
+- When you are unsure between two scores, pick the lower one.
+- A plain "hello, how are you?" with no follow-up chat is a 2 for rapport and intro.
+- A polite but low-energy or routine tone is a 2 for energy and warmth.
+
+# New joiners
+- A joiner is a child who joins after the class has started, or who is said to be new to the batch.
+- When a joiner is only greeted and not invited to introduce themselves, score "new_joiner_intro" 1 or 2. Do not mark it not applicable.
 
 # Rubric
 Score each item 1 to 5. Use the anchors. 2 and 4 sit between them.

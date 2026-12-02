@@ -1,93 +1,144 @@
+import { useIconHover } from "@animateicons/react";
+import { ChevronDownIcon } from "@animateicons/react/lucide";
 import type { ResultItem } from "#/grading/result";
-import type { Evidence } from "#/grading/sanitize";
-import { cn } from "#/lib/cn";
+import type { ItemId } from "#/grading/rubric";
+import { EvidenceLine } from "./Evidence";
+import { ScoreMeter } from "./ScoreMeter";
 
-const TAG_STYLE: Record<Evidence["tag"], string> = {
-	said: "bg-accent-soft text-accent-strong",
-	translated: "bg-good-soft text-good",
-	seen: "bg-ground text-ink-2 ring-1 ring-line",
-};
+/** Two groups, so the teaching items read apart from the setup items. */
+const GROUPS: { title: string; ids: readonly ItemId[] }[] = [
+	{
+		title: "Teaching",
+		ids: [
+			"energy_warmth",
+			"rapport_intro",
+			"names",
+			"include_all",
+			"new_joiner_intro",
+			"homework",
+			"conclusion",
+		],
+	},
+	{
+		title: "Camera and setup",
+		ids: [
+			"teacher_camera",
+			"face_light",
+			"screen_share",
+			"av_clarity",
+			"background",
+		],
+	},
+];
 
-function ScoreCell({ item }: { item: ResultItem }) {
+function StatusText({ item }: { item: ResultItem }) {
 	if (item.status === "not_applicable")
-		return <span className="text-ink-2">N/A</span>;
+		return <span className="text-[13px] text-ink-2">Not applicable</span>;
 	if (item.status === "no_evidence")
-		return <span className="text-ink-2">No evidence</span>;
-	const tone =
-		(item.score ?? 0) >= 4
-			? "text-excellent"
-			: (item.score ?? 0) <= 2
-				? "text-poor"
-				: "text-average";
+		return (
+			<span className="text-[13px] text-ink-2">No evidence, not counted</span>
+		);
+	return <ScoreMeter score={item.score ?? 0} />;
+}
+
+function RowHead({ item }: { item: ResultItem }) {
 	return (
-		<span className={cn("tabular font-mono font-semibold", tone)}>
-			{item.score}
-			<span className="font-normal text-ink-2">/5</span>
-		</span>
+		<div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+			<p className="min-w-0 flex-1 font-medium text-ink">
+				{item.label}
+				<span className="tabular ml-2 font-mono text-[12px] font-normal text-ink-2">
+					{item.sharePct !== null
+						? `${Math.round(item.sharePct)}% of grade`
+						: `weight ${item.weight}`}
+				</span>
+			</p>
+			<StatusText item={item} />
+		</div>
 	);
 }
 
-/** Each item's score, weight, reason and evidence with tags (R11.7). */
+/** A row that opens to show its moments. The chevron animates when the row is hovered (ui.md). */
+function Row({ item }: { item: ResultItem }) {
+	const { ref, triggerProps } = useIconHover();
+	const reason =
+		item.status === "not_applicable" ? item.notApplicableReason : item.reason;
+
+	if (item.evidence.length === 0) {
+		return (
+			<li className="px-5 py-3.5">
+				<RowHead item={item} />
+				<p className="mt-1 text-[14px] leading-[22px] text-ink-2">{reason}</p>
+			</li>
+		);
+	}
+
+	const moments = `${item.evidence.length} moment${item.evidence.length === 1 ? "" : "s"}`;
+	return (
+		<li>
+			<details className="group">
+				<summary
+					{...triggerProps}
+					className="block list-none px-5 py-3.5 transition-colors hover:bg-ground/70 [&::-webkit-details-marker]:hidden"
+				>
+					<RowHead item={item} />
+					<div className="mt-1 flex items-start gap-3">
+						<p className="min-w-0 flex-1 text-[14px] leading-[22px] text-ink-2">
+							{reason}
+						</p>
+						<span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent">
+							<span className="group-open:hidden">Show {moments}</span>
+							<span className="hidden group-open:inline">Hide</span>
+							<ChevronDownIcon
+								ref={ref}
+								size={15}
+								aria-hidden
+								className="inline-flex transition-transform duration-200 group-open:rotate-180"
+							/>
+						</span>
+					</div>
+				</summary>
+				<ul className="flex flex-col gap-2 px-5 pt-1 pb-4">
+					{item.evidence.map((e) => (
+						<EvidenceLine key={`${e.sec}-${e.text}`} evidence={e} />
+					))}
+				</ul>
+			</details>
+		</li>
+	);
+}
+
+/** Each item's score, share of the grade, reason, and the moments behind it (R11.7). */
 export function RubricTable({ items }: { items: ResultItem[] }) {
+	const byId = new Map(items.map((i) => [i.id, i]));
 	return (
 		<section
 			aria-labelledby="rubric-table-title"
 			className="rounded-2xl border border-line bg-surface shadow-card"
 		>
-			<h2
-				id="rubric-table-title"
-				className="px-5 pt-5 text-[18px] leading-[26px] font-semibold"
-			>
-				Rubric
-			</h2>
-			<ul className="mt-2">
-				{items.map((item) => (
-					<li
-						key={item.id}
-						className="border-t border-line px-5 py-4 first:border-t-0"
-					>
-						<div className="flex items-baseline gap-3">
-							<p className="min-w-0 flex-1 font-medium text-ink">
-								{item.label}
-							</p>
-							<span className="tabular font-mono text-[13px] text-ink-2">
-								weight {item.weight}
-							</span>
-							<span className="w-24 text-right">
-								<ScoreCell item={item} />
-							</span>
-						</div>
-						<p className="mt-1 text-[14px] text-ink-2">
-							{item.status === "not_applicable"
-								? item.notApplicableReason
-								: item.reason}
-						</p>
-						{item.evidence.length > 0 && (
-							<ul className="mt-2 flex flex-col gap-1.5">
-								{item.evidence.map((e) => (
-									<li
-										key={`${e.sec}-${e.text}`}
-										className="flex items-start gap-2 text-[14px]"
-									>
-										<span className="tabular w-14 shrink-0 font-mono text-ink">
-											{e.time}
-										</span>
-										<span
-											className={cn(
-												"mt-0.5 shrink-0 rounded-full px-2 py-px text-[12px] font-medium",
-												TAG_STYLE[e.tag],
-											)}
-										>
-											{e.tag}
-										</span>
-										<span className="text-ink">{e.text}</span>
-									</li>
-								))}
-							</ul>
-						)}
-					</li>
-				))}
-			</ul>
+			<div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5 pb-2">
+				<h2
+					id="rubric-table-title"
+					className="text-[18px] leading-[26px] font-semibold"
+				>
+					Score by item
+				</h2>
+				<p className="text-[13px] text-ink-2">
+					Open a row to see the moments behind it
+				</p>
+			</div>
+			{GROUPS.map((group) => (
+				<div key={group.title}>
+					<h3 className="border-y border-line bg-ground/60 px-5 py-1.5 text-[13px] font-semibold text-ink-2">
+						{group.title}
+					</h3>
+					<ul className="divide-y divide-line">
+						{group.ids.map((id) => {
+							const item = byId.get(id);
+							return item ? <Row key={id} item={item} /> : null;
+						})}
+					</ul>
+				</div>
+			))}
 		</section>
 	);
 }
