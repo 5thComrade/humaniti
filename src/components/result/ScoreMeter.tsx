@@ -4,7 +4,7 @@ import { cn } from "#/lib/cn";
 export function scoreTone(score: number) {
 	if (score >= 4) return { bar: "bg-excellent", text: "text-excellent" };
 	if (score <= 2) return { bar: "bg-poor", text: "text-poor" };
-	return { bar: "bg-average", text: "text-average" };
+	return { bar: "bg-average", text: "text-average-ink" };
 }
 
 /** Five segments, filled up to the score, with "3/5" beside them. */

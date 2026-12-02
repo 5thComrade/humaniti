@@ -90,7 +90,7 @@ export function ClassTimeline({
 										seek(p.sec);
 										focusItem(p.itemId);
 									}}
-									className="group inline-flex size-6 items-center justify-center rounded-full transition-transform hover:scale-125 focus-visible:scale-125 disabled:hover:scale-100"
+									className="group inline-flex size-8 items-center justify-center rounded-full transition-transform hover:scale-125 focus-visible:scale-125 disabled:hover:scale-100"
 								>
 									<Mark
 										kind={p.kind}

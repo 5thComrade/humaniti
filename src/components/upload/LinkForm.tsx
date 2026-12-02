@@ -60,7 +60,7 @@ export function LinkForm({ limitsLine }: { limitsLine: string }) {
 		<form
 			onSubmit={submit}
 			noValidate
-			className="rounded-xl border border-dashed border-accent/25 bg-accent-soft/40 px-6 py-10 sm:px-10"
+			className="rounded-xl border border-line bg-surface px-6 py-10 shadow-card sm:px-10"
 		>
 			<label
 				htmlFor={inputId}

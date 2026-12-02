@@ -13,7 +13,7 @@ export const GRADE_STYLE: Record<
 		bar: "bg-poor",
 	},
 	Average: {
-		text: "text-average",
+		text: "text-average-ink",
 		soft: "bg-average-soft",
 		fill: "fill-average",
 		bar: "bg-average",

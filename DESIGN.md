@@ -23,7 +23,7 @@ Ink on a cool white ground. Color does real jobs only: grade bands, states and t
 | `--line` | `oklch(0.92 0.006 250)` | Borders, dividers |
 | `--ink` | `oklch(0.22 0.02 260)` | Text, primary button |
 | `--ink-2` | `oklch(0.45 0.015 260)` | Secondary text |
-| `--ink-3` | `oklch(0.62 0.01 260)` | Hints, placeholders (large text only) |
+| `--ink-3` | `oklch(0.55 0.012 260)` | Hints, placeholders, steps not reached yet (4.5:1 on white) |
 | `--accent` | `oklch(0.52 0.19 268)` | Focus ring, links, "AI is working" state |
 | `--accent-strong` | `oklch(0.45 0.2 268)` | Primary button hover |
 | `--accent-soft` | `oklch(0.95 0.03 268)` | Selected row, drop zone fill |
@@ -40,7 +40,7 @@ Grade scale. Each band also has a text label and a shape, so color is never the 
 | Good | `oklch(0.55 0.13 230)` | `oklch(0.96 0.03 230)` | Up-triangle |
 | Excellent | `oklch(0.55 0.14 155)` | `oklch(0.96 0.04 155)` | Star |
 
-State colors: error uses the Poor red, warning uses the Average amber, success uses the Excellent green. Text on soft fills stays `--ink`.
+State colors: error uses the Poor red, warning uses the Average amber, success uses the Excellent green. Text on soft fills stays `--ink`. Amber is too light for text, so text in the Average color uses `--average-ink` (`oklch(0.5 0.12 62)`).
 
 ## Type
 

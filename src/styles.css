@@ -12,7 +12,8 @@
 	--color-line: oklch(0.92 0.006 250);
 	--color-ink: oklch(0.22 0.02 260);
 	--color-ink-2: oklch(0.45 0.015 260);
-	--color-ink-3: oklch(0.62 0.01 260);
+	/* Darkened from 0.62 so placeholders and hints reach 4.5:1 on white (WCAG AA). */
+	--color-ink-3: oklch(0.55 0.012 260);
 	--color-accent: oklch(0.52 0.19 268);
 	--color-accent-strong: oklch(0.45 0.2 268);
 	--color-accent-soft: oklch(0.95 0.03 268);
@@ -22,6 +23,8 @@
 	--color-poor-soft: oklch(0.96 0.03 25);
 	--color-average: oklch(0.68 0.15 70);
 	--color-average-soft: oklch(0.97 0.04 80);
+	/* Amber is too light for text. Text in the Average color uses this darker tone. */
+	--color-average-ink: oklch(0.5 0.12 62);
 	--color-good: oklch(0.55 0.13 230);
 	--color-good-soft: oklch(0.96 0.03 230);
 	--color-excellent: oklch(0.55 0.14 155);
@@ -79,6 +82,11 @@ a {
 	font-variant-numeric: tabular-nums;
 }
 
+/* No lone last word under a paragraph. */
+p {
+	text-wrap: pretty;
+}
+
 /* The delete dialog fades in and scales from 0.97 (DESIGN.md, motion). */
 @keyframes dialog-in {
 	from {
@@ -91,12 +99,27 @@ a {
 	}
 }
 
+/*
+ * Reduced motion: no movement, but state changes stay visible.
+ * Color fades stay. Spinners keep turning, slowly, so "working" still reads.
+ * Motion's own animations follow <MotionConfig reducedMotion="user">.
+ */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	::before,
 	::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+	.animate-pulse,
+	dialog[open] {
+		animation: none !important;
+	}
+	.animate-spin {
+		animation-duration: 2.5s !important;
+	}
+	[class*="active:scale"]:active,
+	[class*="hover:scale"]:hover,
+	[class*="focus-visible:scale"]:focus-visible {
+		transform: none !important;
 	}
 }
