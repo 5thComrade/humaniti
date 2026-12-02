@@ -70,7 +70,7 @@ Goal: an empty app deploys from `master` through Workers Builds.
   - Done: you confirm each item. Kiro never sees the values.
   - Note: Workers Builds, Cloudflare secrets and CORS move to 0.6. They need the Worker and its URL, which exist only after the first deploy.
 
-- [ ] **0.6 First deploy** (you)
+- [x] **0.6 First deploy** (you)
   - Req: R16.7
   - Blockers: 0.2 to 0.5
   - Work: push the branch, open a PR, merge to `master`. Import the repo in Workers Builds (build: `pnpm check && pnpm test && pnpm build`, deploy: `npx wrangler deploy`). Then set the 4 Cloudflare secrets and the CORS rule from `infra/r2-cors.json`.
@@ -84,31 +84,31 @@ Goal: an empty app deploys from `master` through Workers Builds.
 
 Goal: the rules that turn AI output into a grade, tested and fixed in code.
 
-- [ ] **1.1 Rubric module** (Kiro)
+- [x] **1.1 Rubric module** (Kiro)
   - Req: R6.1, R8.7, R17.2, R19.2
   - Blockers: Group 0
   - Work: `src/grading/rubric.ts`: `RUBRIC_VERSION`, the 12 items (id, label, weight, may be N/A, flag label, what 1, 3 and 5 look like), bands, caps.
   - Done: `pnpm check` passes. Weights add up to 100.
 
-- [ ] **1.2 Time helpers** (Kiro)
+- [x] **1.2 Time helpers** (Kiro)
   - Req: R6.5, R6.10
   - Blockers: 1.1
   - Work: `src/grading/time.ts`: parse `mm:ss` and `h:mm:ss` to seconds, format seconds back.
   - Done: covered by 1.5 tests.
 
-- [ ] **1.3 AI output schema and prompt** (Kiro)
+- [x] **1.3 AI output schema and prompt** (Kiro)
   - Req: R5.5, R5.6, R6, R7, R9.1
   - Blockers: 1.1
   - Work: `src/grading/ai-schema.ts` (Zod, plus JSON Schema with `z.toJSONSchema`). `src/grading/prompt.ts` with `PROMPT_VERSION`, the rubric anchors, the R7 context rules, the evidence rules and the N/A rules.
   - Done: `pnpm check` passes. The JSON Schema uses only the keywords the Gemini docs list.
 
-- [ ] **1.4 Clean, grade, flag, price** (Kiro)
+- [x] **1.4 Clean, grade, flag, price** (Kiro)
   - Req: R6.2, R6.9, R6.10, R7.9, R8, R9.1, R9.2, R11.9, R17
   - Blockers: 1.2, 1.3
   - Work: `sanitize.ts`, `grade.ts`, `flags.ts`, `pricing.ts` as in design section 12. Timeline points.
   - Done: covered by 1.5 tests.
 
-- [ ] **1.5 Essential tests** (Kiro writes, you run)
+- [x] **1.5 Essential tests** (Kiro writes, you run)
   - Req: R16.6
   - Blockers: 1.4
   - Work: `tests/grade.test.ts` and `tests/sanitize.test.ts` as in design section 19.
