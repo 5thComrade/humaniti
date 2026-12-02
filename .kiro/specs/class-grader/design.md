@@ -21,7 +21,7 @@ These change or sharpen the plan.
 | F10 | Workers have 128 MB memory per isolate. Docs say use Zod 4.5.0 or later on Workers, since older versions use far more memory. | Stream or chunk all video data. Pin `zod@^4.5`. |
 | F11 | R2 presigned URLs support GET, HEAD, PUT, DELETE. Not POST. Multipart parts are 5 MiB to 5 GiB. | Browser PUTs parts with presigned URLs. The server creates and completes the upload. |
 | F12 | TanStack Start on Workers uses `@cloudflare/vite-plugin`. A custom server entry exports Durable Objects and Workflows. | `src/server.ts` is the Worker entry. |
-| F13 | Avara UI blocks use Motion and some use GSAP. | Pull only components that need no GSAP. |
+| F13 | Avara UI parts pull in `lucide-react` or Avara's own animated icons, which breaks the AnimateIcons-only rule. | No component library. Our own components, with ideas taken from Avara. |
 | F14 | A Google Cloud budget only sends alerts. | The daily job limit is the real stop. |
 
 ## 2. Cost per class
@@ -324,7 +324,7 @@ Components:
 
 Charts are hand-made SVG. No chart library. Each chart has a text alternative.
 Polling uses a small hook: every 3 s while active, stops on a final state.
-Avara UI components are added with `pnpm dlx shadcn@latest add @avara-ui/<name>`, only the ones we use, and only ones without GSAP.
+Components are our own in `src/components/ui/`, built with Tailwind, AnimateIcons and Motion. See `DESIGN.md`.
 
 ## 15. Config
 
@@ -358,7 +358,7 @@ src/
                           gemini, mp4, link-guard, token, errors, log
   grading/                rubric, prompt, ai-schema, sanitize, grade, flags,
                           pricing, time  (pure, shared with the UI)
-  components/             App components; components/ui/ for Avara UI
+  components/             App components; components/ui/ for our base components
   lib/                    Browser upload client, polling hook, formatting
 scripts/
   calibration-add.ts      Saves one run's item scores (no evidence text)
@@ -432,5 +432,5 @@ No real video in tests. No network in tests.
 - [Agent Platform pricing](https://cloud.google.com/model-garden/pricing)
 - [Video understanding (Agent Platform)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding)
 - [js-genai resumable uploader](https://github.com/googleapis/js-genai/blob/main/src/cross/_cross_uploader.ts)
-- [Avara UI](https://avaraui.com)
+- [Avara UI](https://avaraui.com) (ideas only) and its [registry](https://avaraui.com/r/registry.json)
 - [AnimateIcons](https://github.com/Avijit07x/animateicons)

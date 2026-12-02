@@ -10,33 +10,100 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiUploadsRouteImport } from './routes/api/uploads'
+import { Route as RTokenRouteImport } from './routes/r/$token'
+import { Route as ApiJobsTokenRouteImport } from './routes/api/jobs/$token'
+import { Route as ApiUploadsTokenAbortRouteImport } from './routes/api/uploads/$token/abort'
+import { Route as ApiUploadsTokenCompleteRouteImport } from './routes/api/uploads/$token/complete'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUploadsRoute = ApiUploadsRouteImport.update({
+  id: '/api/uploads',
+  path: '/api/uploads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RTokenRoute = RTokenRouteImport.update({
+  id: '/r/$token',
+  path: '/r/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiJobsTokenRoute = ApiJobsTokenRouteImport.update({
+  id: '/api/jobs/$token',
+  path: '/api/jobs/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUploadsTokenAbortRoute = ApiUploadsTokenAbortRouteImport.update({
+  id: '/$token/abort',
+  path: '/$token/abort',
+  getParentRoute: () => ApiUploadsRoute,
+} as any)
+const ApiUploadsTokenCompleteRoute = ApiUploadsTokenCompleteRouteImport.update({
+  id: '/$token/complete',
+  path: '/$token/complete',
+  getParentRoute: () => ApiUploadsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/uploads': typeof ApiUploadsRouteWithChildren
+  '/r/$token': typeof RTokenRoute
+  '/api/jobs/$token': typeof ApiJobsTokenRoute
+  '/api/uploads/$token/abort': typeof ApiUploadsTokenAbortRoute
+  '/api/uploads/$token/complete': typeof ApiUploadsTokenCompleteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/uploads': typeof ApiUploadsRouteWithChildren
+  '/r/$token': typeof RTokenRoute
+  '/api/jobs/$token': typeof ApiJobsTokenRoute
+  '/api/uploads/$token/abort': typeof ApiUploadsTokenAbortRoute
+  '/api/uploads/$token/complete': typeof ApiUploadsTokenCompleteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/uploads': typeof ApiUploadsRouteWithChildren
+  '/r/$token': typeof RTokenRoute
+  '/api/jobs/$token': typeof ApiJobsTokenRoute
+  '/api/uploads/$token/abort': typeof ApiUploadsTokenAbortRoute
+  '/api/uploads/$token/complete': typeof ApiUploadsTokenCompleteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/uploads'
+    | '/r/$token'
+    | '/api/jobs/$token'
+    | '/api/uploads/$token/abort'
+    | '/api/uploads/$token/complete'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/uploads'
+    | '/r/$token'
+    | '/api/jobs/$token'
+    | '/api/uploads/$token/abort'
+    | '/api/uploads/$token/complete'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/uploads'
+    | '/r/$token'
+    | '/api/jobs/$token'
+    | '/api/uploads/$token/abort'
+    | '/api/uploads/$token/complete'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiUploadsRoute: typeof ApiUploadsRouteWithChildren
+  RTokenRoute: typeof RTokenRoute
+  ApiJobsTokenRoute: typeof ApiJobsTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +115,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/uploads': {
+      id: '/api/uploads'
+      path: '/api/uploads'
+      fullPath: '/api/uploads'
+      preLoaderRoute: typeof ApiUploadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$token': {
+      id: '/r/$token'
+      path: '/r/$token'
+      fullPath: '/r/$token'
+      preLoaderRoute: typeof RTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/jobs/$token': {
+      id: '/api/jobs/$token'
+      path: '/api/jobs/$token'
+      fullPath: '/api/jobs/$token'
+      preLoaderRoute: typeof ApiJobsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/uploads/$token/abort': {
+      id: '/api/uploads/$token/abort'
+      path: '/$token/abort'
+      fullPath: '/api/uploads/$token/abort'
+      preLoaderRoute: typeof ApiUploadsTokenAbortRouteImport
+      parentRoute: typeof ApiUploadsRoute
+    }
+    '/api/uploads/$token/complete': {
+      id: '/api/uploads/$token/complete'
+      path: '/$token/complete'
+      fullPath: '/api/uploads/$token/complete'
+      preLoaderRoute: typeof ApiUploadsTokenCompleteRouteImport
+      parentRoute: typeof ApiUploadsRoute
+    }
   }
 }
 
+interface ApiUploadsRouteChildren {
+  ApiUploadsTokenAbortRoute: typeof ApiUploadsTokenAbortRoute
+  ApiUploadsTokenCompleteRoute: typeof ApiUploadsTokenCompleteRoute
+}
+
+const ApiUploadsRouteChildren: ApiUploadsRouteChildren = {
+  ApiUploadsTokenAbortRoute: ApiUploadsTokenAbortRoute,
+  ApiUploadsTokenCompleteRoute: ApiUploadsTokenCompleteRoute,
+}
+
+const ApiUploadsRouteWithChildren = ApiUploadsRoute._addFileChildren(
+  ApiUploadsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiUploadsRoute: ApiUploadsRouteWithChildren,
+  RTokenRoute: RTokenRoute,
+  ApiJobsTokenRoute: ApiJobsTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
