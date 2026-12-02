@@ -129,25 +129,25 @@ Goal: drop a file on the home page, it lands in R2, the server checks it, and th
   - Install: none. Components are our own (Tailwind, AnimateIcons, Motion). Fonts are installed in 2.6.
   - Done: you approve the look direction in `DESIGN.md`.
 
-- [ ] **2.2 Limiter: reserve and give back** (Kiro)
+- [x] **2.2 Limiter: reserve and give back** (Kiro)
   - Req: R4.1 to R4.4, R4.6, R4.7, R4.11
   - Blockers: Group 0
   - Work: SQLite tables, `reserve`, `giveBack`, salted IP hash, `retryAfterSec`.
   - Done: `pnpm check` passes. Manual check in 2.7.
 
-- [ ] **2.3 R2 helpers** (Kiro)
+- [x] **2.3 R2 helpers** (Kiro)
   - Req: R1.6, R1.7, R1.10, R11.3
   - Blockers: Group 0
   - Work: `src/server/r2.ts` with `aws4fetch`: create, presign part, complete and abort multipart. Presigned GET. `job.json` read and write in `src/server/jobs.ts`. Token maker.
   - Done: `pnpm check` passes.
 
-- [ ] **2.4 Upload API** (Kiro)
+- [x] **2.4 Upload API** (Kiro)
   - Req: R1.3 to R1.7, R1.10, R4.2, R10.1, R10.2
   - Blockers: 2.2, 2.3
   - Work: `POST /api/uploads`, `/complete`, `/abort`, `GET /api/jobs/:token`. Zod on every body. Kiro checks the TanStack Start server route docs first.
   - Done: `pnpm check` passes.
 
-- [ ] **2.5 MP4/MOV reader and check step** (Kiro)
+- [x] **2.5 MP4/MOV reader and check step** (Kiro)
   - Req: R3
   - Blockers: 2.3
   - Work: `src/server/mp4.ts`. Workflow step `check-file`, which sets `rejected` with a clear message and deletes the file, or `checking` done.
